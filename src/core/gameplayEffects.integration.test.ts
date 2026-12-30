@@ -52,4 +52,36 @@ describe('full gameplay effect integration', () => {
     expect(stale.accepted).toBe(false);
     expect(controller.getState().meters.patience).toBe(100);
   });
+
+  it('covers the remaining obstacle presentation contracts', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP', tripId: 'matrix-trip', chapterId: 'chapter-01',
+      routeId: 'balad-12-5', seed: 102, initialGoodwill: 25, atMs: 1,
+    });
+    const scenarios = [
+      ['food_gag_resolved', 5, 5, 'success'],
+      ['torn_bill_replaced', 6, 4, 'success'],
+      ['fare_dispute_resolved', 8, 0, 'success'],
+      ['cassette_blast_started', 0, 0, undefined],
+      ['speed_bump_dropped_cash', 0, 0, 'speed_bump'],
+    ] as const;
+
+    scenarios.forEach(([reason, patience, goodwill, soundCue], index) => {
+      controller.dispatch({
+        type: 'APPLY_GAMEPLAY_EFFECT', tripId: 'matrix-trip', atMs: index + 2,
+        effect: {
+          meter: { type: 'BOTH_DELTA', patience, goodwill }, reason,
+          presentation: { toastText: reason, toastTone: 'warning', soundCue },
+        },
+      });
+    });
+
+    const effects = controller.getState().eventLog
+      .map((entry) => entry.event)
+      .filter((event) => event.type === 'GAMEPLAY_EFFECT_APPLIED');
+    expect(effects).toHaveLength(scenarios.length);
+    expect(effects.map((event) => event.type === 'GAMEPLAY_EFFECT_APPLIED' && event.effect.reason))
+      .toEqual(scenarios.map(([reason]) => reason));
+  });
 });

@@ -6,7 +6,9 @@ export type SoundCue =
   | 'error'
   | 'angry_driver'
   | 'horn'
-  | 'coin';
+  | 'coin'
+  | 'bill'
+  | 'speed_bump';
 
 export interface PresentationEffect {
   toastText?: string;

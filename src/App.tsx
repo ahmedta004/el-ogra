@@ -262,6 +262,8 @@ export const App: React.FC = () => {
         case 'angry_driver': soundEngine.playAngryDriver(); break;
         case 'horn': soundEngine.playHorn(); break;
         case 'coin': soundEngine.playCoin(); break;
+        case 'bill': soundEngine.playBill(); break;
+        case 'speed_bump': soundEngine.playSpeedBump(); soundEngine.playHorn(); break;
       }
       return true;
     },
@@ -737,8 +739,6 @@ export const App: React.FC = () => {
       lastEventAtMsRef.current = Date.now();
       setSpeedBumpActive(true);
       setSpeedBumpsTriggered((c) => c + 1);
-      soundEngine.playSpeedBump();
-      soundEngine.playHorn();
 
       if (
         route.droppedCoinEnabled &&
@@ -746,11 +746,14 @@ export const App: React.FC = () => {
         walletRef.current[10] > 0
       ) {
         if (hasMoneyPouch) {
-          showToast(
-            '💥 مطب عنيف! بس حافظة الفلوس مسكت الفكة كلها 💼✨',
-            'success',
-            'meme'
-          );
+          dispatchGameplayEffect({
+            meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+            reason: 'speed_bump_money_pouch',
+            presentation: {
+              toastText: '💥 مطب عنيف! بس حافظة الفلوس مسكت الفكة كلها 💼✨',
+              toastTone: 'success', soundCue: 'speed_bump',
+            },
+          });
         } else {
           setWallet((w) => removeBillsFromWallet(w, [10]));
           setStagedChange([]);
@@ -759,15 +762,21 @@ export const App: React.FC = () => {
             denoms: [10],
             seatHint: 'تحت الكرسي القلاب',
           });
-          showToast(
-            '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس «🔦 فلاش الموبايل» تحت الكروكي وهاتها!',
-            'warning',
-            'meme',
-            7000
-          );
+          dispatchGameplayEffect({
+            meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+            reason: 'speed_bump_dropped_cash',
+            presentation: {
+              toastText: '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس «🔦 فلاش الموبايل» تحت الكروكي وهاتها!',
+              toastTone: 'warning', soundCue: 'speed_bump',
+            },
+          });
         }
       } else {
-        showToast(pickRandom(SPEED_BUMP_QUOTES), 'warning', 'meme');
+        dispatchGameplayEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'speed_bump',
+          presentation: { toastText: pickRandom(SPEED_BUMP_QUOTES), toastTone: 'warning', soundCue: 'speed_bump' },
+        });
       }
 
       speedBumpClearRef.current = window.setTimeout(() => {
@@ -784,7 +793,7 @@ export const App: React.FC = () => {
     route.droppedCoinEnabled,
     route.speedBumpCount,
     screen,
-    showToast,
+    dispatchGameplayEffect,
     speedBumpsTriggered,
   ]);
 
@@ -808,7 +817,11 @@ export const App: React.FC = () => {
         setCassetteBlasting(true);
         const started = soundEngine.startCassette();
         setCassettePlaying(started);
-        showToast(pickRandom(CASSETTE_BLAST_QUOTES), 'warning', 'meme', 6800);
+        dispatchGameplayEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'cassette_blast_started',
+          presentation: { toastText: pickRandom(CASSETTE_BLAST_QUOTES), toastTone: 'warning' },
+        });
       }, extraWait);
     }, isRelaxed ? 36000 : 24000);
 
@@ -819,7 +832,7 @@ export const App: React.FC = () => {
     isRelaxed,
     route.cassetteComboEnabled,
     screen,
-    showToast,
+    dispatchGameplayEffect,
   ]);
 
   // "خدو بس!" Extra Passenger #15 scheduler (OGRA-031)
@@ -989,15 +1002,16 @@ export const App: React.FC = () => {
       )
     );
     readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
-    setPatience((p) => Math.min(100, p + 5));
-    setGoodwill((gw) => Math.min(100, gw + 5));
-    soundEngine.playSuccess();
-    showToast(
-      '🥟 ضحكوا كلهم في العربية! (+5% خُلُق • +5 جدعنة)',
-      'goodwill',
-      'meme'
-    );
-  }, [activeGroup, isRelaxed, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'BOTH_DELTA', patience: 5, goodwill: 5 },
+      reason: 'food_gag_resolved',
+      presentation: {
+        toastText: '🥟 ضحكوا كلهم في العربية! (+5% خُلُق • +5 جدعنة)',
+        toastTone: 'goodwill',
+        soundCue: 'success',
+      },
+    });
+  }, [activeGroup, dispatchGameplayEffect, isRelaxed]);
 
   const handleRejectTornBill = useCallback(() => {
     if (!activeGroup || !activeGroup.isTorn || activeGroup.tornResolved) return;
@@ -1034,16 +1048,16 @@ export const App: React.FC = () => {
       )
     );
     setStagedChange([]);
-    setPatience((p) => Math.min(100, p + 6));
-    setGoodwill((gw) => Math.min(100, gw + 4));
-    soundEngine.playSuccess();
-    showToast(
-      `${pickRandom(TORN_BILL_REJECT_QUOTES)} (+6% خُلُق • +4 جدعنة)`,
-      'success',
-      'meme',
-      6500
-    );
-  }, [activeGroup, route.fareHalves, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'BOTH_DELTA', patience: 6, goodwill: 4 },
+      reason: 'torn_bill_replaced',
+      presentation: {
+        toastText: `${pickRandom(TORN_BILL_REJECT_QUOTES)} (+6% خُلُق • +4 جدعنة)`,
+        toastTone: 'success',
+        soundCue: 'success',
+      },
+    });
+  }, [activeGroup, dispatchGameplayEffect, route.fareHalves]);
 
   const handleHoldForChange = useCallback(() => {
     if (!activeGroup || activeGroup.state !== 'passing') return;
@@ -1074,25 +1088,26 @@ export const App: React.FC = () => {
     if (acceptedUnresolvedTorn) {
       setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
       setMistakesCount(reduced.state.mistakesCount);
-      setPatience((p) => {
-        const nextP = Math.max(0, p - 6);
-        if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
-        return nextP;
+      dispatchGameplayEffect({
+        meter: { type: 'PATIENCE_DELTA', amount: -6 },
+        reason: 'torn_bill_accepted',
+        presentation: {
+          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+          toastTone: 'danger',
+          soundCue: 'angry_driver',
+        },
       });
-      soundEngine.playAngryDriver();
-      showToast(
-        `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
-        'danger',
-        'meme',
-        6800
-      );
     } else {
-      soundEngine.playBill();
-      showToast(
-        `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(activeGroup.expectedChangeHalves, { withUnit: true })}`,
-        'info',
-        'action'
-      );
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'fare_held_for_change',
+        presentation: {
+          toastText: `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(activeGroup.expectedChangeHalves, { withUnit: true })}`,
+          toastTone: 'info',
+          toastCategory: 'action',
+          soundCue: 'bill',
+        },
+      });
     }
 
     const updatedGroups = reduced.state.groups;
@@ -1107,7 +1122,7 @@ export const App: React.FC = () => {
     isRelaxed,
     openHandoffScreen,
     pickNextGroupAfter,
-    showToast,
+    dispatchGameplayEffect,
     wallet,
   ]);
 
@@ -1141,18 +1156,16 @@ export const App: React.FC = () => {
 
     if (!reduced.accepted) {
       setMistakesCount((m) => m + 1);
-      setPatience((p) => {
-        const nextP = Math.max(0, p - (isRelaxed ? 3 : 5));
-        if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
-        return nextP;
+      dispatchGameplayEffect({
+        meter: { type: 'PATIENCE_DELTA', amount: isRelaxed ? -3 : -5 },
+        reason: 'insufficient_change',
+        presentation: {
+          toastText: `الباقي ناقص! المختار ${formatEGP(selectedChangeHalves)} ج — اختار الفكة من الدرج تحت (أو دوس «ثانية هدّيك الباقي»).`,
+          toastTone: 'danger',
+          toastCategory: 'action',
+          soundCue: 'error',
+        },
       });
-      soundEngine.playError();
-      showToast(
-        `الباقي ناقص! المختار ${formatEGP(selectedChangeHalves)} ج — اختار الفكة من الدرج تحت (أو دوس «ثانية هدّيك الباقي»).`,
-        'danger',
-        'action',
-        4200
-      );
       return;
     }
 
@@ -1163,32 +1176,37 @@ export const App: React.FC = () => {
       // Immediate dramatic driver mirror catch! No fake green success toast!
       setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
       setMistakesCount(reduced.state.mistakesCount);
-      setPatience((p) => {
-        const nextP = Math.max(0, p - 6);
-        if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
-        return nextP;
+      dispatchGameplayEffect({
+        meter: { type: 'PATIENCE_DELTA', amount: -6 },
+        reason: 'torn_bill_settled_unresolved',
+        presentation: {
+          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+          toastTone: 'danger',
+          soundCue: 'angry_driver',
+        },
       });
-      soundEngine.playAngryDriver();
-      showToast(
-        `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
-        'danger',
-        'meme',
-        7000
-      );
     } else if (overpaid) {
       setMistakesCount(reduced.state.mistakesCount);
-      soundEngine.playError();
-      showToast(
-        'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
-        'warning',
-        'meme',
-        5000
-      );
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'overpaid_change',
+        presentation: {
+          toastText: 'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
+          toastTone: 'warning',
+          soundCue: 'error',
+        },
+      });
     } else {
-      setPatience((p) => Math.min(100, p + 2));
-      setGoodwill((gw) => Math.min(100, gw + 2));
-      soundEngine.playSuccess();
-      showToast('تمام يا هندسة! أجرة مظبوطة ✅', 'success', 'action', 2200);
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 2, goodwill: 2 },
+        reason: 'fare_settled_exactly',
+        presentation: {
+          toastText: 'تمام يا هندسة! أجرة مظبوطة ✅',
+          toastTone: 'success',
+          toastCategory: 'action',
+          soundCue: 'success',
+        },
+      });
     }
 
     const updatedGroups = reduced.state.groups;
@@ -1205,7 +1223,7 @@ export const App: React.FC = () => {
     openHandoffScreen,
     pickNextGroupAfter,
     selectedChangeHalves,
-    showToast,
+    dispatchGameplayEffect,
     stagedChange,
     wallet,
   ]);
@@ -1445,26 +1463,30 @@ export const App: React.FC = () => {
     );
     setSelectedGroupId(disputed.id);
     readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
-    setPatience((p) => Math.min(100, p + 8));
-    soundEngine.playSuccess();
-    showToast(
-      `${buildFareDisputeResolvedQuote(route.fareHalves)} (+8% خُلُق)`,
-      'success',
-      'meme'
-    );
-  }, [groups, isRelaxed, route.fareHalves, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'PATIENCE_DELTA', amount: 8 },
+      reason: 'fare_dispute_resolved',
+      presentation: {
+        toastText: `${buildFareDisputeResolvedQuote(route.fareHalves)} (+8% خُلُق)`,
+        toastTone: 'success',
+        soundCue: 'success',
+      },
+    });
+  }, [dispatchGameplayEffect, groups, isRelaxed, route.fareHalves]);
 
   const handleToggleCassette = useCallback(() => {
     if (cassetteBlasting) {
       setCassetteBlasting(false);
       soundEngine.stopCassette();
       setCassettePlaying(false);
-      setPatience((p) => Math.max(5, p - 4));
-      showToast(
-        `${pickRandom(CASSETTE_OFF_QUOTES)} (-4% خُلُق)`,
-        'success',
-        'meme'
-      );
+      dispatchGameplayEffect({
+        meter: { type: 'PATIENCE_DELTA', amount: -4, floor: 5 },
+        reason: 'cassette_stopped_after_blast',
+        presentation: {
+          toastText: `${pickRandom(CASSETTE_OFF_QUOTES)} (-4% خُلُق)`,
+          toastTone: 'success',
+        },
+      });
       return;
     }
 
@@ -1479,7 +1501,7 @@ export const App: React.FC = () => {
       'info',
       'meme'
     );
-  }, [cassetteBlasting, profile.muted, showToast]);
+  }, [cassetteBlasting, dispatchGameplayEffect, profile.muted, showToast]);
 
   const handleToggleMute = useCallback(() => {
     setProfile((prev) => {
