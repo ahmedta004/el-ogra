@@ -73,6 +73,13 @@ describe('full gameplay effect integration', () => {
       ['extra_passenger_added', 0, 0, 'horn'],
       ['dropped_cash_recovered', 0, 10, 'success'],
       ['self_fare_collected', 0, 0, 'coin'],
+      ['change_denomination_selected', 0, 0, 'coin'],
+      ['peer_break_unavailable', 0, 0, 'error'],
+      ['peer_break_succeeded', 0, 0, 'coin'],
+      ['peer_break_failed', 0, 0, 'error'],
+      ['driver_break_unavailable', 0, 0, 'error'],
+      ['next_passenger_selected', 0, 0, 'bill'],
+      ['notebook_change_suggestion_applied', 0, 0, 'coin'],
     ] as const;
 
     scenarios.forEach(([reason, patience, goodwill, soundCue], index) => {

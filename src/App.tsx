@@ -1316,12 +1316,16 @@ export const App: React.FC = () => {
       );
       if (!reduced.accepted) return;
 
-      if (denom <= 2) soundEngine.playCoin();
-      else soundEngine.playBill();
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'change_denomination_selected',
+        presentation: { soundCue: denom <= 2 ? 'coin' : 'bill' },
+      });
 
       setStagedChange(reduced.state.stagedChange);
     },
     [
+      dispatchGameplayEffect,
       groups,
       isPaused,
       mistakesCount,
@@ -1370,8 +1374,14 @@ export const App: React.FC = () => {
       { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
     );
     if (!reduced.accepted) {
-      soundEngine.playError();
-      showToast('مفيش ورق كبير يتفك في الدرج دلوقتي!', 'warning', 'action');
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'peer_break_unavailable',
+        presentation: {
+          toastText: 'مفيش ورق كبير يتفك في الدرج دلوقتي!',
+          toastTone: 'warning', toastCategory: 'action', soundCue: 'error',
+        },
+      });
       return;
     }
 
@@ -1382,12 +1392,24 @@ export const App: React.FC = () => {
       setWallet(reduced.state.wallet);
       setStagedChange(reduced.state.stagedChange);
       setPeerCallCooldownSec(18);
-      soundEngine.playCoin();
-      showToast(pickRandom(PEER_BREAK_SUCCESS_QUOTES), 'goodwill', 'meme');
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'peer_break_succeeded',
+        presentation: {
+          toastText: pickRandom(PEER_BREAK_SUCCESS_QUOTES),
+          toastTone: 'goodwill', soundCue: 'coin',
+        },
+      });
     } else {
       setPeerCallCooldownSec(10);
-      soundEngine.playError();
-      showToast(pickRandom(PEER_BREAK_AWKWARD_QUOTES), 'warning', 'meme');
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'peer_break_failed',
+        presentation: {
+          toastText: pickRandom(PEER_BREAK_AWKWARD_QUOTES),
+          toastTone: 'warning', soundCue: 'error',
+        },
+      });
     }
   }, [
     goodwill,
@@ -1397,7 +1419,7 @@ export const App: React.FC = () => {
     peerCallCooldownSec,
     route.hasHalfPound,
     selectedGroupId,
-    showToast,
+    dispatchGameplayEffect,
     stagedChange,
     tornBillsAcceptedCount,
     totalTransactions,
@@ -1420,8 +1442,14 @@ export const App: React.FC = () => {
       { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
     );
     if (!reduced.accepted) {
-      soundEngine.playError();
-      showToast('مفيش ورق يتفك في الدرج دلوقتي!', 'warning', 'action');
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'driver_break_unavailable',
+        presentation: {
+          toastText: 'مفيش ورق يتفك في الدرج دلوقتي!',
+          toastTone: 'warning', toastCategory: 'action', soundCue: 'error',
+        },
+      });
       return;
     }
 
@@ -1446,7 +1474,7 @@ export const App: React.FC = () => {
     dispatchGameplayEffect,
     route.hasHalfPound,
     selectedGroupId,
-    showToast,
+    dispatchGameplayEffect,
     stagedChange,
     tornBillsAcceptedCount,
     totalTransactions,
@@ -1573,9 +1601,13 @@ export const App: React.FC = () => {
       setSelectedGroupId(next.id);
       readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
       setStagedChange([]);
-      soundEngine.playBill();
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'next_passenger_selected',
+        presentation: { soundCue: 'bill' },
+      });
     }
-  }, [groups, handleSelectSeatGroup, isRelaxed]);
+  }, [dispatchGameplayEffect, groups, handleSelectSeatGroup, isRelaxed]);
 
   const handleBuyTool = useCallback((tool: ToolUpgrade) => {
     setProfile((prev) => {
@@ -1768,7 +1800,11 @@ export const App: React.FC = () => {
               onResolveFoodGag={handleResolveFoodGag}
               onApplyNotebookSuggestion={() => {
                 if (!notebookSuggestedBills) return;
-                soundEngine.playCoin();
+                dispatchGameplayEffect({
+                  meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+                  reason: 'notebook_change_suggestion_applied',
+                  presentation: { soundCue: 'coin' },
+                });
                 replaceStagedChange(notebookSuggestedBills);
               }}
               onAutoPickNext={handleAutoPickNext}
