@@ -2,13 +2,14 @@ import React from 'react';
 import { Play, Sparkles, ShieldAlert, Coins, Users, Store, RotateCcw } from 'lucide-react';
 import { ROUTES } from '../data/routes';
 import { formatEGP } from '../engine/money';
-import type { PlayerProfile } from '../types/game';
+import type { PaceMode, PlayerProfile } from '../types/game';
 
 interface StartScreenProps {
   profile: PlayerProfile;
   onSelectRoute: (routeId: string) => void;
   onStartShift: () => void;
   onOpenKiosk: () => void;
+  onChangePaceMode: (mode: PaceMode) => void;
   onResetProfile: () => void;
 }
 
@@ -17,6 +18,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onSelectRoute,
   onStartShift,
   onOpenKiosk,
+  onChangePaceMode,
   onResetProfile,
 }) => {
   return (
@@ -70,6 +72,27 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 <RotateCcw size={13} />
                 <span>بدء جديد</span>
               </button>
+            </div>
+
+            {/* Pace Mode Switch (Relaxed vs Fast Arcade) */}
+            <div className="pace-switch-row">
+              <span className="pace-label">إيقاع اللعب:</span>
+              <div className="pace-pills">
+                <button
+                  type="button"
+                  onClick={() => onChangePaceMode('relaxed')}
+                  className={`pace-btn ${profile.paceMode === 'relaxed' ? 'active' : ''}`}
+                >
+                  😌 على مهلك (موزون للقراءة)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangePaceMode('fast')}
+                  className={`pace-btn ${profile.paceMode === 'fast' ? 'active' : ''}`}
+                >
+                  ⚡ سريع (تحدي الموقف)
+                </button>
+              </div>
             </div>
           </div>
 

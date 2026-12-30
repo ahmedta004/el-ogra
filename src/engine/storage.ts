@@ -9,6 +9,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   hasNextRideChangePack: false,
   completedRouteIds: [],
   muted: false,
+  paceMode: 'relaxed',
 };
 
 export function loadProfile(): PlayerProfile {

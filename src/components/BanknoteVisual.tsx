@@ -10,7 +10,7 @@ interface BanknoteVisualProps {
 
 /**
  * Stylized Egyptian currency banknote or coin visual with realistic colors,
- * translucent polymer window, and optional jagged rip + scotch tape overlay!
+ * translucent polymer window, and unmistakable torn/scotch-taped visual cue!
  */
 export const BanknoteVisual: React.FC<BanknoteVisualProps> = ({
   denom,
@@ -48,6 +48,7 @@ export const BanknoteVisual: React.FC<BanknoteVisualProps> = ({
         isTorn ? 'is-torn' : ''
       }`}
       style={style}
+      title={isTorn ? 'خلي بالك! الورقة دي مقطوعة وملزوقة ببلاستر!' : meta.arabicName}
     >
       <div className="egp-bill-frame" />
       {meta.isPolymer && <div className="egp-polymer-strip" />}
@@ -66,6 +67,7 @@ export const BanknoteVisual: React.FC<BanknoteVisualProps> = ({
 
       {isTorn && (
         <>
+          {/* Bold ripped paper gap + jagged white paper fibers */}
           <svg
             viewBox="0 0 100 50"
             preserveAspectRatio="none"
@@ -73,22 +75,26 @@ export const BanknoteVisual: React.FC<BanknoteVisualProps> = ({
             aria-hidden="true"
           >
             <path
-              d="M46 0 L52 10 L43 20 L54 31 L45 41 L51 50"
+              d="M45 0 L53 9 L42 19 L55 29 L43 39 L52 50"
               fill="none"
-              stroke="#1c1917"
-              strokeWidth="4.2"
+              stroke="#0c0a09"
+              strokeWidth="6.5"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
             <path
-              d="M46 0 L52 10 L43 20 L54 31 L45 41 L51 50"
+              d="M45 0 L53 9 L42 19 L55 29 L43 39 L52 50"
               fill="none"
-              stroke="#fef08a"
-              strokeWidth="1.5"
-              strokeDasharray="3 2"
+              stroke="#fef3c7"
+              strokeWidth="2.4"
+              strokeDasharray="4 2"
+              strokeLinecap="round"
             />
           </svg>
-          <div className="egp-scotch-tape" />
-          <span className="egp-torn-tag">مقطوعة!</span>
+          {/* Prominent translucent scotch tape strips holding the torn halves */}
+          <div className="egp-scotch-tape tape-top" />
+          <div className="egp-scotch-tape tape-bottom" />
+          <span className="egp-torn-tag">🩹 مقطوعة!</span>
         </>
       )}
     </div>

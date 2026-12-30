@@ -126,10 +126,14 @@ export interface DriverHandoffResult {
   droppedCashLostHalves: number;
 }
 
+export type PaceMode = 'relaxed' | 'fast';
+
 export interface ToastMessage {
   id: number;
   text: string;
   tone: 'info' | 'success' | 'warning' | 'danger' | 'goodwill';
+  durationMs: number;
+  category: 'meme' | 'action';
 }
 
 export interface PlayerProfile {
@@ -139,6 +143,7 @@ export interface PlayerProfile {
   hasNextRideChangePack: boolean;
   completedRouteIds: string[];
   muted: boolean;
+  paceMode: PaceMode;
 }
 
 export type ScreenState = 'start' | 'playing' | 'handoff' | 'kiosk';

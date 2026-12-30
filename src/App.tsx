@@ -11,6 +11,7 @@ import {
   SLEEPER_WAKE_FIRST_TAP,
   SLEEPER_WAKE_SECOND_TAP,
   SPEED_BUMP_QUOTES,
+  TORN_BILL_ACCEPTED_MIRROR_RANTS,
   TORN_BILL_REJECT_QUOTES,
   WAITING_SHOUT_TEMPLATES,
   buildFareDisputeResolvedQuote,
@@ -48,6 +49,7 @@ import { ToastBanner } from './components/ToastBanner';
 import type {
   DenomHalves,
   DroppedCashState,
+  PaceMode,
   PlayerProfile,
   RouteConfig,
   ScreenState,
@@ -82,6 +84,7 @@ export const App: React.FC = () => {
   const [cassetteBlastDone, setCassetteBlastDone] = useState(false);
   const [extraSeatAdded, setExtraSeatAdded] = useState(false);
   const [peerCallCooldownSec, setPeerCallCooldownSec] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const [tornBillsAcceptedCount, setTornBillsAcceptedCount] = useState(0);
   const [mistakesCount, setMistakesCount] = useState(0);
@@ -90,9 +93,14 @@ export const App: React.FC = () => {
   const [rewardClaimedThisTrip, setRewardClaimedThisTrip] = useState(0);
 
   const [cassettePlaying, setCassettePlaying] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [jokeHistory, setJokeHistory] = useState<string[]>([]);
 
-  const toastTimerRef = useRef<number | null>(null);
+  const toastRemainingRef = useRef<Map<number, number>>(new Map());
+  const toastHoveredRef = useRef(false);
+  const toastSeqRef = useRef(1);
+  const readingGraceMsRef = useRef(3000);
+  const lastEventAtMsRef = useRef(0);
   const speedBumpClearRef = useRef<number | null>(null);
   const tripStartedAtRef = useRef<number>(Date.now());
   const groupsRef = useRef(groups);
@@ -100,6 +108,7 @@ export const App: React.FC = () => {
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
 
+  const isRelaxed = profile.paceMode !== 'fast';
   const hasCasio = profile.ownedTools.includes('casio_calculator');
   const hasNotebook = profile.ownedTools.includes('conductor_notebook');
   const hasMoneyPouch = profile.ownedTools.includes('money_pouch');
@@ -109,22 +118,73 @@ export const App: React.FC = () => {
     saveProfile(profile);
   }, [profile]);
 
+  // Stacked, hover-pausable toast manager (comedy/event toasts stay readable for ~6s!)
   const showToast = useCallback(
     (
       text: string,
       tone: ToastMessage['tone'] = 'info',
-      durationMs = 3000
+      category: ToastMessage['category'] = 'meme',
+      customDurationMs?: number
     ) => {
-      if (toastTimerRef.current) {
-        window.clearTimeout(toastTimerRef.current);
+      const id = ++toastSeqRef.current;
+      const defaultDuration =
+        category === 'meme'
+          ? isRelaxed
+            ? 6200
+            : 4600
+          : isRelaxed
+            ? 3000
+            : 2200;
+      const durationMs = customDurationMs ?? defaultDuration;
+
+      toastRemainingRef.current.set(id, durationMs);
+      setToasts((prev) => {
+        // Keep up to 2 recent toasts (3 max), prioritizing 'meme' toasts over routine 'action' ones
+        const next = [...prev, { id, text, tone, durationMs, category }];
+        if (next.length <= 3) return next;
+        const dropActionIdx = next.findIndex((t) => t.category === 'action');
+        if (dropActionIdx !== -1 && dropActionIdx < next.length - 1) {
+          const dropped = next[dropActionIdx];
+          toastRemainingRef.current.delete(dropped.id);
+          return next.filter((_, i) => i !== dropActionIdx);
+        }
+        const oldest = next[0];
+        toastRemainingRef.current.delete(oldest.id);
+        return next.slice(1);
+      });
+
+      if (category === 'meme') {
+        setJokeHistory((prev) => [text, ...prev].slice(0, 8));
       }
-      setToast({ id: Date.now(), text, tone });
-      toastTimerRef.current = window.setTimeout(() => {
-        setToast(null);
-      }, durationMs);
     },
-    []
+    [isRelaxed]
   );
+
+  const dismissToast = useCallback((id: number) => {
+    toastRemainingRef.current.delete(id);
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  // Tick toast lifetimes (pauses automatically while user hovers a toast OR pauses game!)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (toastHoveredRef.current || isPaused) return;
+      const expired: number[] = [];
+      toastRemainingRef.current.forEach((rem, id) => {
+        const nextRem = rem - 200;
+        if (nextRem <= 0) {
+          expired.push(id);
+        } else {
+          toastRemainingRef.current.set(id, nextRem);
+        }
+      });
+      if (expired.length > 0) {
+        for (const id of expired) toastRemainingRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => !expired.includes(t.id)));
+      }
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
 
   // Unlock Web Audio on first user gesture
   useEffect(() => {
@@ -135,7 +195,6 @@ export const App: React.FC = () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       soundEngine.stopCassette();
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (speedBumpClearRef.current) window.clearTimeout(speedBumpClearRef.current);
     };
   }, []);
@@ -155,6 +214,9 @@ export const App: React.FC = () => {
         setProfile((prev) => ({ ...prev, hasNextRideChangePack: false }));
       }
 
+      toastRemainingRef.current.clear();
+      setToasts([]);
+      setJokeHistory([]);
       setRoute(targetRoute);
       setShiftMode(isShift);
       setShiftIndex(nextShiftIndex);
@@ -172,18 +234,22 @@ export const App: React.FC = () => {
       setCassetteBlastDone(false);
       setExtraSeatAdded(false);
       setPeerCallCooldownSec(0);
+      setIsPaused(false);
       setTornBillsAcceptedCount(0);
       setMistakesCount(0);
       setTotalTransactions(0);
       setElapsedSec(0);
       setRewardClaimedThisTrip(0);
+      readingGraceMsRef.current = 4000;
+      lastEventAtMsRef.current = Date.now();
       tripStartedAtRef.current = Date.now();
       setScreen('playing');
       soundEngine.playHorn();
       showToast(
-        `طلعنا على ${targetRoute.name} — الأجرة ${formatEGP(targetRoute.fareHalves)} جنيه!${usePack ? ' (كيس الفكة جاهز 🪙)' : ''}`,
+        `🚐 طلعنا على ${targetRoute.name} — الأجرة ${formatEGP(targetRoute.fareHalves)} جنيه!${usePack ? ' (كيس الفكة جاهز 🪙)' : ''}`,
         'info',
-        3000
+        'meme',
+        4800
       );
     },
     [profile.goodwill, profile.hasNextRideChangePack, showToast]
@@ -332,7 +398,13 @@ export const App: React.FC = () => {
       }
       return 8;
     },
-    [handoff.diffHalves, handoff.tornBillsAcceptedCount, mistakesCount, route.baseRewardEgp, route.fareHalves]
+    [
+      handoff.diffHalves,
+      handoff.tornBillsAcceptedCount,
+      mistakesCount,
+      route.baseRewardEgp,
+      route.fareHalves,
+    ]
   );
 
   const openHandoffScreen = useCallback(
@@ -340,6 +412,7 @@ export const App: React.FC = () => {
       soundEngine.stopCassette();
       setCassettePlaying(false);
       setCassetteBlasting(false);
+      setIsPaused(false);
       setElapsedSec(
         Math.max(1, Math.round((Date.now() - tripStartedAtRef.current) / 1000))
       );
@@ -391,9 +464,9 @@ export const App: React.FC = () => {
     ]
   );
 
-  // Arrival scheduler: bring idle passengers into active states smoothly
+  // Arrival scheduler: smoothly feeds new riders WITHOUT piling up the whole bus while reading!
   useEffect(() => {
-    if (screen !== 'playing') return undefined;
+    if (screen !== 'playing' || isPaused) return undefined;
 
     const activeCount = groups.filter(
       (g) =>
@@ -401,10 +474,19 @@ export const App: React.FC = () => {
         g.state === 'elderly_free' ||
         g.state === 'food_gag'
     ).length;
+
+    const maxConcurrent = isRelaxed ? 3 : 6;
+    if (activeCount >= maxConcurrent) return undefined;
+
     const nextIdle = groups.find((g) => g.state === 'idle');
     if (!nextIdle) return undefined;
 
-    const delayMs = activeCount < 2 ? 1150 : route.arrivalIntervalMs;
+    const delayMs =
+      activeCount < 2
+        ? isRelaxed
+          ? 2000
+          : 1200
+        : Math.round(route.arrivalIntervalMs * (isRelaxed ? 1.45 : 1.0));
 
     const timer = window.setTimeout(() => {
       const nextState: SeatGroup['state'] = nextIdle.isElderly
@@ -419,15 +501,16 @@ export const App: React.FC = () => {
       soundEngine.playBill();
       if (!selectedGroupId) {
         setSelectedGroupId(nextIdle.id);
+        readingGraceMsRef.current = 2400;
       }
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [groups, route.arrivalIntervalMs, screen, selectedGroupId]);
+  }, [groups, isPaused, isRelaxed, route.arrivalIntervalMs, screen, selectedGroupId]);
 
-  // 250ms simulation tick: gentle patience drain, waiting_change countdown, peer call cooldown
+  // 250ms simulation tick: breathable patience drain + reading grace period
   useEffect(() => {
-    if (screen !== 'playing') return undefined;
+    if (screen !== 'playing' || isPaused) return undefined;
 
     const interval = window.setInterval(() => {
       const currentGroups = groupsRef.current;
@@ -453,8 +536,12 @@ export const App: React.FC = () => {
           const changeStr = formatEGP(g.expectedChangeHalves, { withUnit: true });
           const billStr = formatEGP(g.billHalves);
           shoutMessage = pickRandom(WAITING_SHOUT_TEMPLATES)(changeStr, billStr);
-          timeoutPenalty += 8;
-          return { ...g, waitRemainingMs: 25000, shoutedWaiting: true };
+          timeoutPenalty += isRelaxed ? 5 : 8;
+          return {
+            ...g,
+            waitRemainingMs: isRelaxed ? 35000 : 25000,
+            shoutedWaiting: true,
+          };
         }
 
         return { ...g, waitRemainingMs: nextRemaining };
@@ -465,15 +552,28 @@ export const App: React.FC = () => {
       }
 
       if (shoutMessage) {
-        showToast(shoutMessage, timeoutPenalty > 0 ? 'danger' : 'warning', 3200);
+        showToast(
+          shoutMessage,
+          timeoutPenalty > 0 ? 'danger' : 'warning',
+          'meme'
+        );
         if (timeoutPenalty > 0) soundEngine.playError();
       }
 
       setPeerCallCooldownSec((c) => Math.max(0, c - 0.25));
 
-      if (hasActiveWaiters || timeoutPenalty > 0) {
+      // Respect reading grace period so reading a new passenger's quote never drains patience!
+      if (readingGraceMsRef.current > 0) {
+        readingGraceMsRef.current = Math.max(0, readingGraceMsRef.current - 250);
+      }
+
+      if ((hasActiveWaiters && readingGraceMsRef.current <= 0) || timeoutPenalty > 0) {
+        const paceFactor = isRelaxed ? 0.55 : 1.0;
         setPatience((prev) => {
-          const drain = hasActiveWaiters ? route.patienceDrainPerSec * 0.25 : 0;
+          const drain =
+            hasActiveWaiters && readingGraceMsRef.current <= 0
+              ? route.patienceDrainPerSec * paceFactor * 0.25
+              : 0;
           const nextP = Math.max(0, prev - drain - timeoutPenalty);
           if (nextP <= 0 && prev > 0) {
             window.setTimeout(() => openHandoffScreen(0), 60);
@@ -484,21 +584,22 @@ export const App: React.FC = () => {
     }, 250);
 
     return () => window.clearInterval(interval);
-  }, [openHandoffScreen, route.patienceDrainPerSec, screen, showToast]);
+  }, [isPaused, isRelaxed, openHandoffScreen, route.patienceDrainPerSec, screen, showToast]);
 
-  // Speed bump + Dropped Cash Combo scheduler (OGRA-018 + 027 + 035)
+  // Speed bump + Dropped Cash Combo scheduler (spaced comfortably so events never pile up!)
   useEffect(() => {
-    if (screen !== 'playing') return undefined;
+    if (screen !== 'playing' || isPaused) return undefined;
     if (speedBumpsTriggered >= route.speedBumpCount) return undefined;
 
-    const delayMs = 17000 + Math.floor(Math.random() * 8000);
+    const baseDelay = isRelaxed ? 23000 : 17000;
+    const delayMs = baseDelay + Math.floor(Math.random() * 8000);
     const timer = window.setTimeout(() => {
+      lastEventAtMsRef.current = Date.now();
       setSpeedBumpActive(true);
       setSpeedBumpsTriggered((c) => c + 1);
       soundEngine.playSpeedBump();
       soundEngine.playHorn();
 
-      // Trigger dropped 5 EGP coin/bill under folding seat if route enables it & no pouch
       if (
         route.droppedCoinEnabled &&
         !droppedCash &&
@@ -506,9 +607,9 @@ export const App: React.FC = () => {
       ) {
         if (hasMoneyPouch) {
           showToast(
-            'مطب عنيف! بس حافظة الفلوس مسكت الفكة كلها 💼✨',
+            '💥 مطب عنيف! بس حافظة الفلوس مسكت الفكة كلها 💼✨',
             'success',
-            2800
+            'meme'
           );
         } else {
           setWallet((w) => removeBillsFromWallet(w, [10]));
@@ -519,13 +620,14 @@ export const App: React.FC = () => {
             seatHint: 'تحت الكرسي القلاب',
           });
           showToast(
-            '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس 🔦 فلاش الموبايل وهاتها!',
+            '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس «🔦 فلاش الموبايل» تحت الكروكي وهاتها!',
             'warning',
-            3600
+            'meme',
+            7000
           );
         }
       } else {
-        showToast(pickRandom(SPEED_BUMP_QUOTES), 'warning', 2600);
+        showToast(pickRandom(SPEED_BUMP_QUOTES), 'warning', 'meme');
       }
 
       speedBumpClearRef.current = window.setTimeout(() => {
@@ -537,6 +639,8 @@ export const App: React.FC = () => {
   }, [
     droppedCash,
     hasMoneyPouch,
+    isPaused,
+    isRelaxed,
     route.droppedCoinEnabled,
     route.speedBumpCount,
     screen,
@@ -544,43 +648,63 @@ export const App: React.FC = () => {
     speedBumpsTriggered,
   ]);
 
-  // Cassette Mahraganat Blast Combo scheduler (OGRA-022)
+  // Cassette Mahraganat Blast Combo scheduler (well spaced after first bump!)
   useEffect(() => {
-    if (screen !== 'playing' || !route.cassetteComboEnabled || cassetteBlastDone) {
+    if (
+      screen !== 'playing' ||
+      isPaused ||
+      !route.cassetteComboEnabled ||
+      cassetteBlastDone
+    ) {
       return undefined;
     }
     const timer = window.setTimeout(() => {
-      setCassetteBlastDone(true);
-      setCassetteBlasting(true);
-      const started = soundEngine.startCassette();
-      setCassettePlaying(started);
-      showToast(pickRandom(CASSETTE_BLAST_QUOTES), 'warning', 3800);
-    }, 23000);
+      const msSinceLast = Date.now() - lastEventAtMsRef.current;
+      const extraWait = msSinceLast < 12000 ? 12000 - msSinceLast : 0;
+      window.setTimeout(() => {
+        if (isPaused) return;
+        lastEventAtMsRef.current = Date.now();
+        setCassetteBlastDone(true);
+        setCassetteBlasting(true);
+        const started = soundEngine.startCassette();
+        setCassettePlaying(started);
+        showToast(pickRandom(CASSETTE_BLAST_QUOTES), 'warning', 'meme', 6800);
+      }, extraWait);
+    }, isRelaxed ? 36000 : 24000);
 
     return () => window.clearTimeout(timer);
-  }, [cassetteBlastDone, route.cassetteComboEnabled, screen, showToast]);
+  }, [
+    cassetteBlastDone,
+    isPaused,
+    isRelaxed,
+    route.cassetteComboEnabled,
+    screen,
+    showToast,
+  ]);
 
   // "خدو بس!" Extra Passenger #15 scheduler (OGRA-031)
   useEffect(() => {
     if (
       screen !== 'playing' ||
+      isPaused ||
       !route.extraPassengerEnabled ||
       extraSeatAdded ||
-      settledCount < 4
+      settledCount < 5
     ) {
       return undefined;
     }
 
     const timer = window.setTimeout(() => {
+      lastEventAtMsRef.current = Date.now();
       setExtraSeatAdded(true);
       const extra = createExtraPassengerGroup(route);
       setGroups((prev) => [...prev, extra]);
       soundEngine.playHorn();
-      showToast(pickRandom(EXTRA_SEAT_QUOTES), 'warning', 3800);
-    }, 4500);
+      showToast(pickRandom(EXTRA_SEAT_QUOTES), 'warning', 'meme', 6800);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [extraSeatAdded, route, screen, settledCount, showToast]);
+  }, [extraSeatAdded, isPaused, route, screen, settledCount, showToast]);
 
   const pickNextGroupAfter = useCallback(
     (updatedGroups: SeatGroup[], handledGroupId: string) => {
@@ -592,13 +716,17 @@ export const App: React.FC = () => {
             g.state === 'food_gag' ||
             g.state === 'waiting_change')
       );
+      if (next) {
+        readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
+      }
       return next?.id ?? null;
     },
-    []
+    [isRelaxed]
   );
 
   const handleSelectSeatGroup = useCallback(
     (groupId: string) => {
+      if (isPaused) return;
       const target = groups.find((g) => g.id === groupId);
       if (!target) return;
 
@@ -611,7 +739,7 @@ export const App: React.FC = () => {
               g.id === groupId ? { ...g, wakeTaps: nextTaps } : g
             )
           );
-          showToast(pickRandom(SLEEPER_WAKE_FIRST_TAP), 'info', 2200);
+          showToast(pickRandom(SLEEPER_WAKE_FIRST_TAP), 'info', 'meme');
         } else {
           setGroups((prev) =>
             prev.map((g) =>
@@ -621,8 +749,9 @@ export const App: React.FC = () => {
             )
           );
           setSelectedGroupId(groupId);
+          readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
           setStagedChange([]);
-          showToast(pickRandom(SLEEPER_WAKE_SECOND_TAP), 'success', 2600);
+          showToast(pickRandom(SLEEPER_WAKE_SECOND_TAP), 'success', 'meme');
         }
         return;
       }
@@ -631,21 +760,22 @@ export const App: React.FC = () => {
         showToast(
           'الراكب ده لسه مطلعش الأجرة.. ركز مع اللي باعتين فلوس!',
           'info',
-          2000
+          'action'
         );
         return;
       }
 
       if (target.state === 'settled') {
-        showToast('الكرسي ده خالص ✅', 'success', 1500);
+        showToast('الكرسي ده خالص ✅', 'success', 'action', 1800);
         return;
       }
 
       setSelectedGroupId(groupId);
+      readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
       setStagedChange([]);
       soundEngine.playBill();
     },
-    [groups, showToast]
+    [groups, isPaused, isRelaxed, showToast]
   );
 
   // Pay Sami's own seat #3 (OGRA-001!)
@@ -666,7 +796,7 @@ export const App: React.FC = () => {
     showToast(
       `تمام! دفعت أجرة نفسك (${formatEGP(route.fareHalves)} ج) عشان السواق ميقفشكش 😅`,
       'success',
-      2800
+      'meme'
     );
   }, [activeGroup, groups, pickNextGroupAfter, route.fareHalves, showToast]);
 
@@ -678,9 +808,9 @@ export const App: React.FC = () => {
     setGoodwill((g) => Math.min(100, g + 10));
     soundEngine.playSuccess();
     showToast(
-      '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! (+10 جدعنة 💛)',
+      '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! الجدعنة لسه بخير (+10 جدعنة 💛)',
       'goodwill',
-      3200
+      'meme'
     );
   }, [droppedCash, showToast]);
 
@@ -704,11 +834,16 @@ export const App: React.FC = () => {
           : g
       )
     );
+    readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
     setPatience((p) => Math.min(100, p + 5));
     setGoodwill((gw) => Math.min(100, gw + 5));
     soundEngine.playSuccess();
-    showToast('ضحكوا كلهم في العربية! (+5% خُلُق • +5 جدعنة 🥟)', 'goodwill', 2800);
-  }, [activeGroup, showToast]);
+    showToast(
+      '🥟 ضحكوا كلهم في العربية! (+5% خُلُق • +5 جدعنة)',
+      'goodwill',
+      'meme'
+    );
+  }, [activeGroup, isRelaxed, showToast]);
 
   const handleRejectTornBill = useCallback(() => {
     if (!activeGroup || !activeGroup.isTorn || activeGroup.tornResolved) return;
@@ -745,9 +880,15 @@ export const App: React.FC = () => {
       )
     );
     setStagedChange([]);
-    setPatience((p) => Math.min(100, p + 5));
+    setPatience((p) => Math.min(100, p + 6));
+    setGoodwill((gw) => Math.min(100, gw + 4));
     soundEngine.playSuccess();
-    showToast(`${pickRandom(TORN_BILL_REJECT_QUOTES)} (+5% خُلُق)`, 'success', 3000);
+    showToast(
+      `${pickRandom(TORN_BILL_REJECT_QUOTES)} (+6% خُلُق • +4 جدعنة)`,
+      'success',
+      'meme',
+      6500
+    );
   }, [activeGroup, route.fareHalves, showToast]);
 
   const handleHoldForChange = useCallback(() => {
@@ -757,18 +898,42 @@ export const App: React.FC = () => {
       ? wallet
       : addBillsToWallet(wallet, activeGroup.bills);
 
-    if (activeGroup.isTorn && !activeGroup.tornResolved) {
+    const acceptedUnresolvedTorn =
+      activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected;
+
+    if (acceptedUnresolvedTorn) {
       setTornBillsAcceptedCount((c) => c + 1);
+      setMistakesCount((m) => m + 1);
+      setPatience((p) => {
+        const nextP = Math.max(0, p - 6);
+        if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
+        return nextP;
+      });
+      soundEngine.playAngryDriver();
+      showToast(
+        `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+        'danger',
+        'meme',
+        6800
+      );
+    } else {
+      soundEngine.playBill();
+      showToast(
+        `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(activeGroup.expectedChangeHalves, { withUnit: true })}`,
+        'info',
+        'action'
+      );
     }
 
+    const waitMs = isRelaxed ? 55000 : 36000;
     const updatedGroups = groups.map((g) =>
       g.id === activeGroup.id
         ? {
             ...g,
             state: 'waiting_change' as const,
             billCollected: true,
-            waitRemainingMs: 36000,
-            waitTotalMs: 36000,
+            waitRemainingMs: waitMs,
+            waitTotalMs: waitMs,
             shoutedWaiting: false,
           }
         : g
@@ -778,13 +943,15 @@ export const App: React.FC = () => {
     setGroups(updatedGroups);
     setStagedChange([]);
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
-    soundEngine.playBill();
-    showToast(
-      `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(activeGroup.expectedChangeHalves, { withUnit: true })}`,
-      'info',
-      2800
-    );
-  }, [activeGroup, groups, pickNextGroupAfter, showToast, wallet]);
+  }, [
+    activeGroup,
+    groups,
+    isRelaxed,
+    openHandoffScreen,
+    pickNextGroupAfter,
+    showToast,
+    wallet,
+  ]);
 
   const handleSettleTransaction = useCallback(() => {
     if (!activeGroup) return;
@@ -797,12 +964,17 @@ export const App: React.FC = () => {
     if (selectedChangeHalves < expected) {
       setMistakesCount((m) => m + 1);
       setPatience((p) => {
-        const nextP = Math.max(0, p - 5);
+        const nextP = Math.max(0, p - (isRelaxed ? 3 : 5));
         if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
         return nextP;
       });
       soundEngine.playError();
-      showToast('الباقي ناقص! راجع الحساب يا هندسة.', 'danger', 2400);
+      showToast(
+        `الباقي ناقص! المختار ${formatEGP(selectedChangeHalves)} ج — اختار الفكة من الدرج تحت (أو دوس «ثانية هدّيك الباقي»).`,
+        'danger',
+        'action',
+        4200
+      );
       return;
     }
 
@@ -814,20 +986,40 @@ export const App: React.FC = () => {
       nextWallet = removeBillsFromWallet(nextWallet, stagedChange);
     }
 
-    if (activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected) {
-      setTornBillsAcceptedCount((c) => c + 1);
-    }
-
+    const acceptedUnresolvedTorn =
+      activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected;
     const overpaid = selectedChangeHalves > expected;
-    if (overpaid) {
+
+    if (acceptedUnresolvedTorn) {
+      // Immediate dramatic driver mirror catch! No fake green success toast!
+      setTornBillsAcceptedCount((c) => c + 1);
+      setMistakesCount((m) => m + 1);
+      setPatience((p) => {
+        const nextP = Math.max(0, p - 6);
+        if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
+        return nextP;
+      });
+      soundEngine.playAngryDriver();
+      showToast(
+        `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+        'danger',
+        'meme',
+        7000
+      );
+    } else if (overpaid) {
       setMistakesCount((m) => m + 1);
       soundEngine.playError();
-      showToast('خلي بالك! ادّيت باقي زيادة عن المطلوب!', 'warning', 2800);
+      showToast(
+        'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
+        'warning',
+        'meme',
+        5000
+      );
     } else {
       setPatience((p) => Math.min(100, p + 2));
       setGoodwill((gw) => Math.min(100, gw + 2));
       soundEngine.playSuccess();
-      showToast('تمام يا هندسة! أجرة مظبوطة ✅', 'success', 1700);
+      showToast('تمام يا هندسة! أجرة مظبوطة ✅', 'success', 'action', 2200);
     }
 
     const updatedGroups = groups.map((g) =>
@@ -844,6 +1036,7 @@ export const App: React.FC = () => {
   }, [
     activeGroup,
     groups,
+    isRelaxed,
     openHandoffScreen,
     pickNextGroupAfter,
     selectedChangeHalves,
@@ -869,14 +1062,15 @@ export const App: React.FC = () => {
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
     soundEngine.playSuccess();
     showToast(
-      'الله يكرمك يا ابني! الحاج بيدعيلك (+12% خُلُق • +15 جدعنة 💛)',
+      '💛 الله يكرمك يا ابني! الحاج بيدعيلك (+12% خُلُق • +15 جدعنة)',
       'goodwill',
-      3200
+      'meme'
     );
   }, [activeGroup, groups, pickNextGroupAfter, showToast]);
 
   const handleAddChangeDenom = useCallback(
     (denom: DenomHalves) => {
+      if (isPaused) return;
       soundEngine.unlock();
       const usedCount = stagedChange.filter((d) => d === denom).length;
       if ((wallet[denom] ?? 0) - usedCount <= 0) return;
@@ -886,16 +1080,16 @@ export const App: React.FC = () => {
 
       setStagedChange((prev) => [...prev, denom]);
     },
-    [stagedChange, wallet]
+    [isPaused, stagedChange, wallet]
   );
 
   // OGRA-032: Free Peer Change Call ("حد معاه فكة؟") powered by Goodwill!
   const handlePeerChangeCall = useCallback(() => {
-    if (peerCallCooldownSec > 0) return;
+    if (peerCallCooldownSec > 0 || isPaused) return;
     const result = breakBillInWallet(wallet, route.hasHalfPound);
     if (!result) {
       soundEngine.playError();
-      showToast('مفيش ورق كبير يتفك في الدرج دلوقتي!', 'warning', 2200);
+      showToast('مفيش ورق كبير يتفك في الدرج دلوقتي!', 'warning', 'action');
       return;
     }
 
@@ -907,20 +1101,21 @@ export const App: React.FC = () => {
       setStagedChange([]);
       setPeerCallCooldownSec(18);
       soundEngine.playCoin();
-      showToast(pickRandom(PEER_BREAK_SUCCESS_QUOTES), 'goodwill', 3200);
+      showToast(pickRandom(PEER_BREAK_SUCCESS_QUOTES), 'goodwill', 'meme');
     } else {
       setPeerCallCooldownSec(10);
       soundEngine.playError();
-      showToast(pickRandom(PEER_BREAK_AWKWARD_QUOTES), 'warning', 3000);
+      showToast(pickRandom(PEER_BREAK_AWKWARD_QUOTES), 'warning', 'meme');
     }
-  }, [goodwill, peerCallCooldownSec, route.hasHalfPound, showToast, wallet]);
+  }, [goodwill, isPaused, peerCallCooldownSec, route.hasHalfPound, showToast, wallet]);
 
   // Driver / Neighboring Microbus Break (-8% patience)
   const handleDriverBreakBill = useCallback(() => {
+    if (isPaused) return;
     const result = breakBillInWallet(wallet, route.hasHalfPound);
     if (!result) {
       soundEngine.playError();
-      showToast('مفيش ورق يتفك في الدرج دلوقتي!', 'warning', 2200);
+      showToast('مفيش ورق يتفك في الدرج دلوقتي!', 'warning', 'action');
       return;
     }
 
@@ -933,8 +1128,12 @@ export const App: React.FC = () => {
     });
     soundEngine.playCoin();
     soundEngine.playHorn();
-    showToast(`${pickRandom(BREAK_BILL_DRIVER_QUOTES)} (-8% خُلُق)`, 'info', 2800);
-  }, [openHandoffScreen, route.hasHalfPound, showToast, wallet]);
+    showToast(
+      `${pickRandom(BREAK_BILL_DRIVER_QUOTES)} (-8% خُلُق)`,
+      'info',
+      'meme'
+    );
+  }, [isPaused, openHandoffScreen, route.hasHalfPound, showToast, wallet]);
 
   const handleResolveDispute = useCallback(() => {
     const disputed = groups.find(
@@ -948,7 +1147,7 @@ export const App: React.FC = () => {
       showToast(
         `التعريفة الرسمية: ${formatEGP(route.fareHalves)} جنيه — الخط الساخن 114`,
         'info',
-        2200
+        'action'
       );
       return;
     }
@@ -967,10 +1166,15 @@ export const App: React.FC = () => {
       )
     );
     setSelectedGroupId(disputed.id);
+    readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
     setPatience((p) => Math.min(100, p + 8));
     soundEngine.playSuccess();
-    showToast(buildFareDisputeResolvedQuote(route.fareHalves), 'success', 3200);
-  }, [groups, route.fareHalves, showToast]);
+    showToast(
+      `${buildFareDisputeResolvedQuote(route.fareHalves)} (+8% خُلُق)`,
+      'success',
+      'meme'
+    );
+  }, [groups, isRelaxed, route.fareHalves, showToast]);
 
   const handleToggleCassette = useCallback(() => {
     if (cassetteBlasting) {
@@ -978,7 +1182,11 @@ export const App: React.FC = () => {
       soundEngine.stopCassette();
       setCassettePlaying(false);
       setPatience((p) => Math.max(5, p - 4));
-      showToast(`${pickRandom(CASSETTE_OFF_QUOTES)} (-4% خُلُق)`, 'success', 2600);
+      showToast(
+        `${pickRandom(CASSETTE_OFF_QUOTES)} (-4% خُلُق)`,
+        'success',
+        'meme'
+      );
       return;
     }
 
@@ -991,7 +1199,7 @@ export const App: React.FC = () => {
     showToast(
       pickRandom(nextPlaying ? CASSETTE_ON_QUOTES : CASSETTE_OFF_QUOTES),
       'info',
-      2200
+      'meme'
     );
   }, [cassetteBlasting, profile.muted, showToast]);
 
@@ -1002,6 +1210,22 @@ export const App: React.FC = () => {
       if (nextMuted) setCassettePlaying(false);
       return { ...prev, muted: nextMuted };
     });
+  }, []);
+
+  const handleTogglePause = useCallback(() => {
+    setIsPaused((prev) => {
+      const next = !prev;
+      if (next) {
+        soundEngine.stopCassette();
+      } else if (cassettePlaying && !profile.muted) {
+        soundEngine.startCassette();
+      }
+      return next;
+    });
+  }, [cassettePlaying, profile.muted]);
+
+  const handleChangePaceMode = useCallback((mode: PaceMode) => {
+    setProfile((prev) => ({ ...prev, paceMode: mode }));
   }, []);
 
   const handleAutoPickNext = useCallback(() => {
@@ -1021,10 +1245,11 @@ export const App: React.FC = () => {
       handleSelectSeatGroup(next.id);
     } else {
       setSelectedGroupId(next.id);
+      readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
       setStagedChange([]);
       soundEngine.playBill();
     }
-  }, [groups, handleSelectSeatGroup]);
+  }, [groups, handleSelectSeatGroup, isRelaxed]);
 
   const handleBuyTool = useCallback((tool: ToolUpgrade) => {
     setProfile((prev) => {
@@ -1060,6 +1285,7 @@ export const App: React.FC = () => {
         onSelectRoute={(id) => startTrip(getRouteById(id), false, 0)}
         onStartShift={() => startTrip(ROUTES[0], true, 0)}
         onOpenKiosk={() => openKioskFrom('start')}
+        onChangePaceMode={handleChangePaceMode}
         onResetProfile={() => {
           const fresh = resetProfile();
           setProfile(fresh);
@@ -1131,7 +1357,13 @@ export const App: React.FC = () => {
 
   return (
     <div className={`play-shell ${speedBumpActive ? 'anim-speed-bump' : ''}`}>
-      <ToastBanner toast={toast} />
+      <ToastBanner
+        toasts={toasts}
+        onDismiss={dismissToast}
+        onHoverChange={(h) => {
+          toastHoveredRef.current = h;
+        }}
+      />
       <div className="hazard-stripe" />
 
       <div className="play-container">
@@ -1147,18 +1379,22 @@ export const App: React.FC = () => {
           cassetteBlasting={cassetteBlasting}
           cassettePlaying={cassettePlaying}
           muted={profile.muted}
+          isPaused={isPaused}
+          jokeHistory={jokeHistory}
           onResolveDispute={handleResolveDispute}
           onToggleCassette={handleToggleCassette}
           onToggleMute={handleToggleMute}
+          onTogglePause={handleTogglePause}
           onOpenHandoff={() => openHandoffScreen()}
           onBackToStart={() => {
             soundEngine.stopCassette();
             setCassettePlaying(false);
+            setIsPaused(false);
             setScreen('start');
           }}
         />
 
-        {/* Single-Screen Cockpit: Microbus Map (Right in RTL) + Tray & Wallet (Left in RTL) */}
+        {/* Single-Screen Cockpit */}
         <div className="cockpit-grid">
           <MicrobusMap
             route={route}
@@ -1208,6 +1444,7 @@ export const App: React.FC = () => {
               hasHalfPoundRoute={route.hasHalfPound}
               peerCallCooldownSec={peerCallCooldownSec}
               goodwill={goodwill}
+              tornBillsAcceptedCount={tornBillsAcceptedCount}
               onAddChangeDenom={handleAddChangeDenom}
               onRemoveStagedIndex={(idx) =>
                 setStagedChange((prev) => prev.filter((_, i) => i !== idx))
@@ -1219,6 +1456,37 @@ export const App: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Cozy Pause Overlay */}
+      {isPaused && (
+        <div className="pause-backdrop">
+          <div className="pause-modal">
+            <h2>⏸️ واقفين في إشارة المرور</h2>
+            <p>خُد نفسك، اقرا الإفيهات براحتك، ولما تجهز كمّل لمّ الأجرة!</p>
+            <div className="pause-btns">
+              <button
+                type="button"
+                className="btn-tray-amber big"
+                onClick={handleTogglePause}
+              >
+                ▶️ كمّل المشوار
+              </button>
+              <button
+                type="button"
+                className="btn-copy-result"
+                onClick={() => {
+                  soundEngine.stopCassette();
+                  setCassettePlaying(false);
+                  setIsPaused(false);
+                  setScreen('start');
+                }}
+              >
+                رجوع للخطوط
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import {
   buildFareDisputeQuote,
   buildPassengerPaymentQuote,
+  buildTornBillSuspiciousQuote,
   ELDERLY_GENEROSITY_QUOTES,
   FOOD_GAG_QUOTES,
   pickRandom,
@@ -335,7 +336,9 @@ export function generateTrip(route: RouteConfig): SeatGroup[] {
         ? pickRandom(FOOD_GAG_QUOTES)
         : hasFareDispute
           ? buildFareDisputeQuote(route.fareHalves)
-          : buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves);
+          : isTorn
+            ? buildTornBillSuspiciousQuote(peopleCount, bills, expectedChangeHalves)
+            : buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves);
 
     return {
       id: `grp-${index + 1}`,

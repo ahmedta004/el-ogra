@@ -1,5 +1,14 @@
-import React from 'react';
-import { Volume2, VolumeX, Radio, CheckCircle2, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Volume2,
+  VolumeX,
+  Radio,
+  CheckCircle2,
+  ArrowRight,
+  Pause,
+  Play,
+  MessageSquareText,
+} from 'lucide-react';
 import { formatEGP } from '../engine/money';
 import { getDriverFaceByPatience } from '../data/quotes';
 import type { RouteConfig } from '../types/game';
@@ -16,9 +25,12 @@ interface WindshieldHudProps {
   cassetteBlasting: boolean;
   cassettePlaying: boolean;
   muted: boolean;
+  isPaused: boolean;
+  jokeHistory: string[];
   onResolveDispute: () => void;
   onToggleCassette: () => void;
   onToggleMute: () => void;
+  onTogglePause: () => void;
   onOpenHandoff: () => void;
   onBackToStart: () => void;
 }
@@ -35,12 +47,16 @@ export const WindshieldHud: React.FC<WindshieldHudProps> = ({
   cassetteBlasting,
   cassettePlaying,
   muted,
+  isPaused,
+  jokeHistory,
   onResolveDispute,
   onToggleCassette,
   onToggleMute,
+  onTogglePause,
   onOpenHandoff,
   onBackToStart,
 }) => {
+  const [showLog, setShowLog] = useState(false);
   const face = getDriverFaceByPatience(patience);
   const allDone = settledCount >= totalSeats;
 
@@ -119,14 +135,11 @@ export const WindshieldHud: React.FC<WindshieldHudProps> = ({
         </div>
       </div>
 
-      {/* Left side (RTL): Driver Patience + Goodwill + Seats + Cassette + Handoff */}
+      {/* Left side (RTL): Driver Patience + Goodwill + Seats + Controls */}
       <div className="hud-controls-cluster">
-        {/* Patience Bar */}
         <div className="hud-patience-box">
           <div className="hud-patience-top">
-            <span>
-              {face} خُلُق السواق
-            </span>
+            <span>{face} خُلُق السواق</span>
             <b dir="ltr">{Math.round(patience)}%</b>
           </div>
           <div className="hud-bar-track">
@@ -137,7 +150,6 @@ export const WindshieldHud: React.FC<WindshieldHudProps> = ({
           </div>
         </div>
 
-        {/* Goodwill / الجدعنة pill */}
         <div
           className="hud-goodwill-pill"
           title="سمعة الجدعنة (أهل الخط) — كل ما تعلى الركاب يفكولك مجاناً لما تسأل «حد معاه فكة؟»"
@@ -146,14 +158,12 @@ export const WindshieldHud: React.FC<WindshieldHudProps> = ({
           <b dir="ltr">{Math.round(goodwill)}</b>
         </div>
 
-        {/* Settled Seat Counter */}
         <div className="hud-seats-pill" title="الكراسي الخالصة">
           <strong>
             {settledCount} من {totalSeats}
           </strong>
         </div>
 
-        {/* Cassette Toggle / Blast Alert */}
         <button
           type="button"
           onClick={onToggleCassette}
@@ -180,6 +190,49 @@ export const WindshieldHud: React.FC<WindshieldHudProps> = ({
                 ? 'وطّي الكاسيت'
                 : 'الكاسيت'}
           </span>
+        </button>
+
+        {/* Joke / Events Log Button */}
+        <div className="hud-log-wrap">
+          <button
+            type="button"
+            onClick={() => setShowLog((v) => !v)}
+            className={`hud-sq-btn ${showLog ? 'active-btn' : ''}`}
+            aria-label="آخر كلام العربية والإفيهات"
+            title="آخر كلام العربية والميمز (لو فاتتك جملة)"
+          >
+            <MessageSquareText size={16} />
+          </button>
+
+          {showLog && (
+            <div className="hud-log-popover">
+              <div className="hud-log-head">
+                <strong>💬 آخر كلام العربية</strong>
+                <button type="button" onClick={() => setShowLog(false)}>
+                  ✕
+                </button>
+              </div>
+              {jokeHistory.length === 0 ? (
+                <p className="hud-log-empty">لسه المشوار بادئ…</p>
+              ) : (
+                <ul className="hud-log-list">
+                  {jokeHistory.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onTogglePause}
+          className={`hud-sq-btn ${isPaused ? 'active-btn' : ''}`}
+          aria-label={isPaused ? 'كمّل المشوار' : 'إيقاف مؤقت'}
+          title={isPaused ? 'كمّل المشوار' : 'إيقاف مؤقت (اقرا على مهلك)'}
+        >
+          {isPaused ? <Play size={16} /> : <Pause size={16} />}
         </button>
 
         <button

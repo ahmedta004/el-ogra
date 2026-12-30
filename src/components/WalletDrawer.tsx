@@ -17,6 +17,7 @@ interface WalletDrawerProps {
   hasHalfPoundRoute: boolean;
   peerCallCooldownSec: number;
   goodwill: number;
+  tornBillsAcceptedCount: number;
   onAddChangeDenom: (denom: DenomHalves) => void;
   onRemoveStagedIndex: (idx: number) => void;
   onClearStaged: () => void;
@@ -33,6 +34,7 @@ export const WalletDrawer: React.FC<WalletDrawerProps> = ({
   hasHalfPoundRoute,
   peerCallCooldownSec,
   goodwill,
+  tornBillsAcceptedCount,
   onAddChangeDenom,
   onRemoveStagedIndex,
   onClearStaged,
@@ -90,6 +92,14 @@ export const WalletDrawer: React.FC<WalletDrawerProps> = ({
         </div>
 
         <div className="wallet-break-controls">
+          {tornBillsAcceptedCount > 0 && (
+            <span
+              className="drawer-torn-badge"
+              title="قبلت ورقة مقطوعة وملزوقة ببلاستر — السواق هيسألك عليها في الجرد!"
+            >
+              🩹 مقطوعة: {tornBillsAcceptedCount}
+            </span>
+          )}
           <span className="drawer-total-hint">
             الدرج: <b dir="ltr">{formatEGP(walletTotal)} ج</b>
           </span>
