@@ -1,245 +1,144 @@
 // ============================================================================
-// Core Domain Types for "الأجرة" (El Ogra)
-// Designed to be strictly typed, data-driven, and trivially extensible.
+// Core Domain Types for "الأجرة v2.0" (El Ogra — Unified Edition)
+// All money values are stored strictly as integer HALF-POUNDS (1 unit = 0.50 EGP)
+// to eliminate JavaScript floating-point bugs completely.
 // ============================================================================
 
-export type Denomination = 1 | 5 | 10 | 20 | 50 | 100 | 200;
+/** Denomination value in integer half-pounds: 1=0.5 ج, 2=1 ج, 10=5 ج, 20=10 ج, 40=20 ج, 100=50 ج, 200=100 ج, 400=200 ج */
+export type DenomHalves = 1 | 2 | 10 | 20 | 40 | 100 | 200 | 400;
 
-export type BillPool = Record<Denomination, number>;
+export type Wallet = Record<DenomHalves, number>;
 
-export interface CurrencyMeta {
-  value: Denomination;
+export interface DenomMeta {
+  halves: DenomHalves;
   label: string;
-  shortLabel: string;
+  arabicName: string;
+  landmark: string;
   isCoin: boolean;
   isPolymer?: boolean;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
   textColor: string;
-  landmark: string;
 }
 
-export type ArchetypeId =
-  | 'friendly_student'
-  | 'sleeper'
-  | 'big_bill_kabini'
-  | 'rushed_employee'
-  | 'kind_hajja'
-  | 'monakef'
-  | 'folding_seat_jumper'
-  | 'exact_changer';
+export type SeatGroupState =
+  | 'idle'           // Waiting to pass money
+  | 'passing'        // Actively offering money right now
+  | 'waiting_change' // Bill stashed in drawer ("ثانية هدّيك الباقي"), countdown active
+  | 'sleeping'       // Asleep with headphones — needs 2 taps to wake up!
+  | 'elderly_free'   // OGRA-030: Driver generosity — return elderly passenger's money for free!
+  | 'self_unpaid'    // OGRA-001: Sami's own seat (#3)! Forget to pay yourself -> busted at tally!
+  | 'food_gag'       // OGRA-026/039: "اتفضل!" — is it food or fare? 1-click comic beat!
+  | 'settled';       // Done ✅
 
-export interface PassengerArchetype {
-  id: ArchetypeId;
-  title: string;
-  shortTag: string;
-  avatarVariant: ArchetypeId;
-  accentColor: string;
-  basePatience: number; // seconds
-  startsAsleepChance: number;
-  underpayChance: number;
-  earlyExitChance: number;
-  preferredBills: Denomination[];
-  payLines: string[];
-  waitingLines: string[];
-  settledLines: string[];
-  wrongChangeLines: string[];
-  sleepLines: string[];
-  underpayLines: string[];
-  earlyExitLines: string[];
-}
-
-export type PassengerStatus =
-  | 'idle'          // Sitting quietly, hasn't reached for wallet yet
-  | 'sleeping'      // Asleep! Must tap to wake up before collecting
-  | 'ready_to_pay'  // Holding out money — click to collect!
-  | 'underpaid'     // Paid less than fare! Confront or cover from pocket
-  | 'needs_change'  // Paid more than fare — waiting for exact change
-  | 'settled'       // Done! Paid & received exact change (or exact fare)
-  | 'covered';      // Paid for by another passenger in their party (e.g. "اتنين من 50")
-
-export interface SeatPosition {
-  seatIndex: number;
-  row: number;      // 0 = front cabin, 1 = row behind driver, 2, 3, 4 = back bench
-  col: number;      // 0..3
-  label: string;
-  isPlayerSeat?: boolean;
-  isHelperSeat?: boolean;
-  isFoldingSeat?: boolean;
-  isFrontCabin?: boolean;
-}
-
-export interface Passenger {
+export interface SeatGroup {
   id: string;
-  seatIndex: number;
-  name: string;
-  archetypeId: ArchetypeId;
-  status: PassengerStatus;
-  partySize: number;           // 1 or 2 ("اتنين من خمسين!")
-  coveredSeatIndex?: number;   // If partySize === 2, which seat they also cover
-  coveredByPassengerId?: string;
-  fareDue: number;             // partySize * route.farePerSeat
-  offeredBills: Denomination[];
-  amountPaid: number;
-  shortfallAmount: number;     // If underpaid (e.g. 2 EGP missing)
-  changeOwed: number;          // amountPaid - fareDue (when > 0)
-  activateAtSec: number;       // When they pull out money (or fall asleep)
-  patience: number;            // 0..maxPatience
-  maxPatience: number;
-  isEarlyExit: boolean;        // Shouting "على جنب يا أسطى!"
-  speechText: string;
-  speechMood: 'normal' | 'urgent' | 'angry' | 'happy' | 'sleep';
-  hasBeenCollected: boolean;
-  wrongChangeAttempts: number;
-}
-
-export type RoadEventId =
-  | 'CASSETTE_BLAST'
-  | 'SPEED_BUMP'
-  | 'WINDOW_FIGHT'
-  | 'EARLY_STOP'
-  | 'TRAFFIC_JAM';
-
-export interface RoadEventChoice {
-  id: string;
-  label: string;
-  hint: string;
-  tone: 'diplomatic' | 'firm' | 'endure';
-}
-
-export interface RoadEventDefinition {
-  id: RoadEventId;
-  title: string;
-  subtitle: string;
-  speaker: string;
+  seats: number[];            // Seat numbers e.g. [4, 5]
+  peopleCount: number;
+  state: SeatGroupState;
+  bills: DenomHalves[];
+  billHalves: number;         // Sum of bills
+  groupFareHalves: number;    // peopleCount * route.fareHalves
+  expectedChangeHalves: number;
+  isTorn: boolean;            // Visibly ripped/taped banknote
+  tornResolved: boolean;
+  isSleeper: boolean;
+  wakeTaps: number;           // Needs 2 taps to wake
+  isElderly: boolean;
+  isSelfSeat?: boolean;       // Sami (#3 behind driver)
+  isExtraSeat?: boolean;      // OGRA-031: #15 squeezed in ("خدو بس!")
+  hasFareDispute: boolean;    // Argues about tariff -> tap windshield 114 sticker!
+  disputeResolved: boolean;
+  hasFoodGag?: boolean;       // OGRA-026/039: "اتفضل!"
+  foodGagResolved?: boolean;
+  billCollected: boolean;     // True once bills entered wallet
+  waitRemainingMs: number;
+  waitTotalMs: number;
+  shoutedWaiting: boolean;
   quote: string;
-  icon: string;
-  durationSec: number;
-  memeId: MemeId;
-  choices: RoadEventChoice[];
-}
-
-export interface ActiveRoadEvent {
-  definition: RoadEventDefinition;
-  remainingSec: number;
-  targetPassengerId?: string;
-}
-
-export type RouteId = 'day1_statics' | 'day2_drawing' | 'day3_ringroad' | 'endless';
-
-export interface RouteStop {
-  name: string;
-  progressPct: number;
 }
 
 export interface RouteConfig {
-  id: RouteId;
-  dayNumber: number;
-  title: string;
-  examContext: string;
-  from: string;
-  to: string;
-  farePerSeat: number;
-  passengerCount: number; // Number of OTHER passengers (excluding Karim)
-  durationSec: number;
-  difficulty: 'سهل' | 'متوسط' | 'صعب' | 'مفتوح';
-  introDialogue: string;
+  id: string;
+  order: number;
+  name: string;
+  subtitle: string;
+  examStory: string;
+  fareHalves: number;         // Integer half-pounds (e.g. 25 = 12.5 EGP)
+  difficultyLabel: string;
+  difficultyTone: 'easy' | 'medium' | 'hard' | 'very_hard' | 'nightmare';
+  description: string;
   driverName: string;
   driverSticker: string;
-  stops: RouteStop[];
-  allowedArchetypes: ArchetypeId[];
-  bigBillRatio: number;     // 0..1 chance of 50/100/200 bills
-  has200Bills?: boolean;
-  eventsEnabled: RoadEventId[];
-  eventIntervalSec: number;
-  completionReward: number;
+  hasHalfPound: boolean;
+  tornChance: number;
+  sleeperCount: number;
+  speedBumpCount: number;
+  generosityEnabled: boolean; // OGRA-030 الحاج الشهم
+  fareDisputeEnabled: boolean; // ملصق 114
+  cassetteComboEnabled: boolean; // OGRA-022 المهرجانات بتشوّش الكلام
+  droppedCoinEnabled: boolean; // OGRA-018/027/035 المطب + فلاش الموبايل
+  extraPassengerEnabled: boolean; // OGRA-031 خدو بس (نفر 15!)
+  foodGagEnabled: boolean;    // OGRA-026/039 إفيه اتفضل
+  patienceDrainPerSec: number;
+  bigBillWeight: number;
+  arrivalIntervalMs: number;
+  baseRewardEgp: number;
 }
 
-export type UpgradeId =
+export type ToolUpgradeId =
   | 'casio_calculator'
-  | 'abdo_helper'
   | 'kiosk_change_pack'
-  | 'driver_tea'
-  | 'turkish_coffee'
-  | 'peer_break_charm';
+  | 'money_pouch'
+  | 'conductor_notebook';
 
-export interface UpgradeDefinition {
-  id: UpgradeId;
+export interface ToolUpgrade {
+  id: ToolUpgradeId;
   name: string;
   subtitle: string;
   description: string;
-  price: number;
+  priceEgp: number;
   icon: string;
-  repeatable?: boolean; // e.g., consumable/per-ride change pack
+  repeatable?: boolean;
   badge: string;
 }
 
-export type MemeId =
-  | 'cassette_turn_down'
-  | 'speed_bump_ouch'
-  | 'big_bill_shock'
-  | 'exact_change_hero'
-  | 'sleeper_wakeup'
-  | 'monakef_caught'
-  | 'window_fight'
-  | 'early_stop_panic'
-  | 'driver_no_change'
-  | 'trip_win'
-  | 'trip_fail'
-  | 'traffic_jam';
+export interface DroppedCashState {
+  amountHalves: number;
+  denoms: DenomHalves[];
+  seatHint: string;
+}
 
-export interface MemeCue {
-  id: MemeId;
+export interface DriverHandoffResult {
+  totalSeats: number;
+  billableSeats: number;
+  freeRideSeatsCount: number;
+  fareHalves: number;
+  expectedTotalHalves: number;
+  collectedPoolHalves: number;
+  diffHalves: number;
+  tornBillsAcceptedCount: number;
+  unpaidSeatsCount: number;
+  waitingChangeSeatsCount: number;
+  unpaidChangeOwedHalves: number;
+  selfForgotToPay: boolean;
+  droppedCashLostHalves: number;
+}
+
+export interface ToastMessage {
+  id: number;
   text: string;
-  subtext?: string;
-  emoji: string;
-  sfxType:
-    | 'horn'
-    | 'cassette'
-    | 'bump'
-    | 'coin'
-    | 'bill'
-    | 'angry'
-    | 'success'
-    | 'fail'
-    | 'snore'
-    | 'chatter';
-  /** Optional future path inside /public/audio/memes/ — auto-played if file exists! */
-  audioUrl?: string;
+  tone: 'info' | 'success' | 'warning' | 'danger' | 'goodwill';
 }
-
-export interface MemeToast {
-  uid: string;
-  cue: MemeCue;
-}
-
-export interface TripSummary {
-  won: boolean;
-  failReason?: string;
-  routeTitle: string;
-  grade: 'S' | 'A' | 'B' | 'C' | 'F';
-  settledCount: number;
-  totalPassengers: number;
-  driverFareRequired: number;
-  driverFarePaid: number;
-  shortagePaidFromPocket: number;
-  speedBonus: number;
-  accuracyBonus: number;
-  routeReward: number;
-  netPocketDelta: number;
-  mistakes: number;
-  timeRemainingSec: number;
-}
-
-export type ScreenMode = 'title' | 'briefing' | 'playing' | 'summary' | 'kiosk';
 
 export interface PlayerProfile {
-  pocketMoney: number;
-  unlockedDay: number; // 1..3 (and endless always accessible or after day 1 — let's make Endless always playable too!)
-  ownedUpgrades: UpgradeId[];
+  pocketEgp: number;
+  goodwill: number;           // "سمعة الجدعنة — أهل الخط" (0..100, persists across trips!)
+  ownedTools: ToolUpgradeId[];
   hasNextRideChangePack: boolean;
-  bestEndlessScore: number;
-  completedDays: number[];
-  soundEnabled: boolean;
+  completedRouteIds: string[];
+  muted: boolean;
 }
+
+export type ScreenState = 'start' | 'playing' | 'handoff' | 'kiosk';

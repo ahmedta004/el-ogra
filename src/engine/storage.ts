@@ -1,15 +1,14 @@
 import type { PlayerProfile } from '../types/game';
 
-const STORAGE_KEY = 'el_ogra_profile_v1_2';
+const STORAGE_KEY = 'el_ogra_profile_v2_0';
 
 export const DEFAULT_PROFILE: PlayerProfile = {
-  pocketMoney: 65,
-  unlockedDay: 1,
-  ownedUpgrades: [],
+  pocketEgp: 45,
+  goodwill: 25,
+  ownedTools: [],
   hasNextRideChangePack: false,
-  bestEndlessScore: 0,
-  completedDays: [],
-  soundEnabled: true,
+  completedRouteIds: [],
+  muted: false,
 };
 
 export function loadProfile(): PlayerProfile {
@@ -20,11 +19,9 @@ export function loadProfile(): PlayerProfile {
     return {
       ...DEFAULT_PROFILE,
       ...parsed,
-      ownedUpgrades: Array.isArray(parsed.ownedUpgrades)
-        ? parsed.ownedUpgrades
-        : [],
-      completedDays: Array.isArray(parsed.completedDays)
-        ? parsed.completedDays
+      ownedTools: Array.isArray(parsed.ownedTools) ? parsed.ownedTools : [],
+      completedRouteIds: Array.isArray(parsed.completedRouteIds)
+        ? parsed.completedRouteIds
         : [],
     };
   } catch {
@@ -36,7 +33,7 @@ export function saveProfile(profile: PlayerProfile) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
-    // Ignore storage quota / private mode issues
+    // Ignore storage quota issues
   }
 }
 

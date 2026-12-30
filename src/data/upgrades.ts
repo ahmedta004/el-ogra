@@ -1,59 +1,49 @@
-import type { UpgradeDefinition } from '../types/game';
+import type { ToolUpgrade } from '../types/game';
 
-export const KIOSK_UPGRADES: UpgradeDefinition[] = [
+/**
+ * Grounded, diegetic tools from Sami's world ("عدة الشغل — كشك عم صابر").
+ * Zero magical RPG abilities; every route is 100% beatable without buying anything!
+ */
+export const KIOSK_TOOLS: ToolUpgrade[] = [
   {
     id: 'casio_calculator',
     name: 'آلة حاسبة Casio fx-991EX',
     subtitle: 'معاك من امتحان الاستاتيكا!',
-    description: 'بتحسبلك الباقي المطلوب بالظبط وتظهره مباشرة على كارت كل راكب بدل ما تحسبه في دماغك.',
-    price: 30,
+    description:
+      'بتظهرلك الباقي المطلوب بالظبط (بالمليم والنص جنيه) على شاشة خضرا صغيرة في صينية التحصيل.',
+    priceEgp: 30,
     icon: '🧮',
-    badge: 'دائم',
+    badge: 'أداة دائمة',
   },
   {
-    id: 'abdo_helper',
-    name: 'صاحبك «عبده» في الكرسي اللي جنبك',
-    subtitle: 'مساعد الحساب والفكة الجدع',
-    description: 'بيقعد جنبك، يعلّملك على الفئات الأنسب للباقي بضغطة زر («اقتراح عبده»)، وينبّهك فوراً لو في حد نايم!',
-    price: 45,
-    icon: '🤝',
-    badge: 'دائم',
+    id: 'conductor_notebook',
+    name: 'دفتر التبّاع الصغير',
+    subtitle: 'ينبّهك لكرسيك + يقترح الفكة',
+    description:
+      'بينبّهك قبل الجرد لو نسيت تدفع أجرة نفسك (#3)، وبيديك زرار «💡 جهّز الفكة» يرتّبلك أنسب فئات من الدرج!',
+    priceEgp: 25,
+    icon: '📓',
+    badge: 'أداة دائمة',
+  },
+  {
+    id: 'money_pouch',
+    name: 'حافظة الفلوس (سوستة)',
+    subtitle: 'أمان ضد مطبات الدائري!',
+    description:
+      'بتمسك الفكة كويس على حجرك فتمنع سقوط أي عملات تحت الكرسي القلاب وقت المطبات المفاجئة.',
+    priceEgp: 35,
+    icon: '💼',
+    badge: 'أداة دائمة',
   },
   {
     id: 'kiosk_change_pack',
-    name: 'باقة فكة من كشك عم صابر',
-    subtitle: '١٠ جنيهات فضة + ٤ خمسات + عشرتين',
-    description: 'تبدأ المشوار الجاي بسيولة فكة إضافية على حجرك تحل أزمة الـ ٩ والـ ١٣ جنيه من أول ثانية!',
-    price: 15,
+    name: 'كيس فكة من كشك عم صابر',
+    subtitle: 'فكة نصاص وجنيهات وخمسات جاهزة',
+    description:
+      'تبدأ المشوار الجاي بـ ٦ أنصاص + ٨ جنيهات فضة + ٣ خمسات زيادة في الدرج تحل أي أزمة فكة!',
+    priceEgp: 15,
     icon: '🪙',
     repeatable: true,
     badge: 'للمشوار الجاي',
-  },
-  {
-    id: 'peer_break_charm',
-    name: 'كاريزما «فكّوا من بعض»',
-    subtitle: 'الركاب بيتعاونوا معاك في الفكة',
-    description: 'بترفع عدد مرات «فك من الركاب» المجانية من ٢ لـ ٥ مرات في كل مشوار بدون ما تضايق الأسطى!',
-    price: 35,
-    icon: '🔄',
-    badge: 'دائم',
-  },
-  {
-    id: 'driver_tea',
-    name: 'كوباية شاي كشري للأسطى',
-    subtitle: 'تظبيط مزاج السواق قبل التحرك',
-    description: 'بتزود صبر الأسطى الأقصى لـ ١٢٥٪ وبتقلل غضبه لما تطلب منه يفك ورق كبير أو يوطي الكاسيت.',
-    price: 25,
-    icon: '🍵',
-    badge: 'دائم',
-  },
-  {
-    id: 'turkish_coffee',
-    name: 'قهوة تركي سادة بعد الامتحان',
-    subtitle: 'فوقان كامل من صداع الاستاتيكا',
-    description: 'بتزود تركيزك الأقصى لـ ١٢٥٪ وبتقلل الضرر اللي بيحصلك من دوشة الكاسيت وخناقات الشباك.',
-    price: 25,
-    icon: '☕',
-    badge: 'دائم',
   },
 ];

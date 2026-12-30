@@ -1,7 +1,7 @@
 {
   "name": "el-ogra",
   "private": true,
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "لعبة الأجرة - محاكاة كوميدية استراتيجية للم الأجرة في الميكروباص المصري",
   "type": "module",
   "scripts": {

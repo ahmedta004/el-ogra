@@ -1,81 +1,81 @@
 import React from 'react';
-import { KIOSK_UPGRADES } from '../data/upgrades';
-import type { PlayerProfile, UpgradeDefinition } from '../types/game';
+import { KIOSK_TOOLS } from '../data/upgrades';
+import type { PlayerProfile, ToolUpgrade } from '../types/game';
 
 interface KioskShopProps {
   profile: PlayerProfile;
-  onBuyUpgrade: (upgrade: UpgradeDefinition) => void;
+  onBuyTool: (tool: ToolUpgrade) => void;
   onBack: () => void;
 }
 
 export const KioskShop: React.FC<KioskShopProps> = ({
   profile,
-  onBuyUpgrade,
+  onBuyTool,
   onBack,
 }) => {
   return (
-    <div className="modal-page-screen">
-      <div className="kiosk-container">
-        <header className="kiosk-header">
+    <div className="modal-shell">
+      <div className="hazard-stripe" />
+      <main className="kiosk-box">
+        <header className="kiosk-top">
           <div>
-            <span className="kiosk-eyebrow">🏪 موقف الميكروباص</span>
-            <h2>كشك عم صابر — مساعدات وفكة قبل ما تركب!</h2>
+            <span className="kiosk-tag">🏪 الموقف — عدة الشغل الحقيقية</span>
+            <h2>كشك عم صابر</h2>
             <p>
-              «صباح الفل يا بشمهندس! جهّز نفسك قبل ما تلبس ورا السواق تاني!»
+              كل الخطوط تقدر تكسبها من غير أي أدوات — بس دي عدة حقيقية تسهل
+              حياتك ورا السواق!
             </p>
           </div>
-          <div className="kiosk-wallet-badge">
+          <div className="kiosk-wallet">
             <span>👛 مصروفك</span>
-            <strong>{profile.pocketMoney} جنيه</strong>
+            <strong>{profile.pocketEgp} جنيه</strong>
           </div>
         </header>
 
-        <div className="upgrades-grid">
-          {KIOSK_UPGRADES.map((u) => {
-            const owned = u.repeatable
+        <div className="kiosk-grid">
+          {KIOSK_TOOLS.map((tool) => {
+            const owned = tool.repeatable
               ? profile.hasNextRideChangePack
-              : profile.ownedUpgrades.includes(u.id);
-            const canAfford = profile.pocketMoney >= u.price;
+              : profile.ownedTools.includes(tool.id);
+            const canAfford = profile.pocketEgp >= tool.priceEgp;
 
             return (
               <div
-                key={u.id}
-                className={`upgrade-card ${owned ? 'owned' : ''}`}
+                key={tool.id}
+                className={`kiosk-card ${owned ? 'owned' : ''}`}
               >
-                <div className="upgrade-top-row">
-                  <span className="upgrade-icon">{u.icon}</span>
-                  <span className={`upgrade-badge ${owned ? 'owned' : ''}`}>
-                    {owned ? '✅ جاهز معاك' : u.badge}
+                <div className="kiosk-card-top">
+                  <span className="kiosk-icon">{tool.icon}</span>
+                  <span className={`kiosk-badge ${owned ? 'owned' : ''}`}>
+                    {owned ? '✅ جاهزة معاك' : tool.badge}
                   </span>
                 </div>
-
-                <h3>{u.name}</h3>
-                <div className="upgrade-sub">{u.subtitle}</div>
-                <p className="upgrade-desc">{u.description}</p>
-
+                <h3>{tool.name}</h3>
+                <div className="kiosk-sub">{tool.subtitle}</div>
+                <p className="kiosk-desc">{tool.description}</p>
                 <button
                   type="button"
-                  className="btn-buy-upgrade"
                   disabled={owned || !canAfford}
-                  onClick={() => onBuyUpgrade(u)}
+                  onClick={() => onBuyTool(tool)}
+                  className="btn-kiosk-buy"
                 >
                   {owned
-                    ? '✅ تم التجهيز'
+                    ? '✅ في شنطتك'
                     : canAfford
-                    ? `اشترِ بـ ${u.price} جنيه`
-                    : `محتاج ${u.price} جنيه`}
+                      ? `اشترِ بـ ${tool.priceEgp} جنيه`
+                      : `محتاج ${tool.priceEgp} جنيه`}
                 </button>
               </div>
             );
           })}
         </div>
 
-        <div className="kiosk-footer">
-          <button type="button" className="btn-start-route" onClick={onBack}>
-            ⬅ رجوع للموقف
+        <div className="kiosk-bottom">
+          <button type="button" onClick={onBack} className="btn-tray-amber">
+            ⬅ رجوع
           </button>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
