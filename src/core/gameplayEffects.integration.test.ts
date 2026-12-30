@@ -65,6 +65,14 @@ describe('full gameplay effect integration', () => {
       ['fare_dispute_resolved', 8, 0, 'success'],
       ['cassette_blast_started', 0, 0, undefined],
       ['speed_bump_dropped_cash', 0, 0, 'speed_bump'],
+      ['trip_started', 0, 0, 'horn'],
+      ['sleeper_wake_first_tap', 0, 0, 'wake_tap'],
+      ['sleeper_woke_up', 0, 0, 'wake_tap'],
+      ['waiting_change_shout', 0, 0, undefined],
+      ['waiting_change_timeout', 0, 0, 'error'],
+      ['extra_passenger_added', 0, 0, 'horn'],
+      ['dropped_cash_recovered', 0, 10, 'success'],
+      ['self_fare_collected', 0, 0, 'coin'],
     ] as const;
 
     scenarios.forEach(([reason, patience, goodwill, soundCue], index) => {

@@ -264,6 +264,7 @@ export const App: React.FC = () => {
         case 'coin': soundEngine.playCoin(); break;
         case 'bill': soundEngine.playBill(); break;
         case 'speed_bump': soundEngine.playSpeedBump(); soundEngine.playHorn(); break;
+        case 'wake_tap': soundEngine.playWakeTap(); break;
       }
       return true;
     },
@@ -376,15 +377,16 @@ export const App: React.FC = () => {
       lastEventAtMsRef.current = startedAtMs;
       tripStartedAtRef.current = startedAtMs;
       setScreen('playing');
-      soundEngine.playHorn();
-      showToast(
-        `🚐 طلعنا على ${targetRoute.name} — الأجرة ${formatEGP(targetRoute.fareHalves)} جنيه!${usePack ? ' (كيس الفكة جاهز 🪙)' : ''}`,
-        'info',
-        'meme',
-        4800
-      );
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'trip_started',
+        presentation: {
+          toastText: `🚐 طلعنا على ${targetRoute.name} — الأجرة ${formatEGP(targetRoute.fareHalves)} جنيه!${usePack ? ' (كيس الفكة جاهز 🪙)' : ''}`,
+          toastTone: 'info', soundCue: 'horn',
+        },
+      });
     },
-    [profile.goodwill, profile.hasNextRideChangePack, showToast]
+    [dispatchGameplayEffect, profile.goodwill, profile.hasNextRideChangePack]
   );
 
   const activeGroup = useMemo(
@@ -694,12 +696,15 @@ export const App: React.FC = () => {
       }
 
       if (shoutMessage) {
-        showToast(
-          shoutMessage,
-          timeoutPenalty > 0 ? 'danger' : 'warning',
-          'meme'
-        );
-        if (timeoutPenalty > 0) soundEngine.playError();
+        dispatchGameplayEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: timeoutPenalty > 0 ? 'waiting_change_timeout' : 'waiting_change_shout',
+          presentation: {
+            toastText: shoutMessage,
+            toastTone: timeoutPenalty > 0 ? 'danger' : 'warning',
+            soundCue: timeoutPenalty > 0 ? 'error' : undefined,
+          },
+        });
       }
 
       setPeerCallCooldownSec((c) => Math.max(0, c - 0.25));
@@ -726,7 +731,7 @@ export const App: React.FC = () => {
     }, 250);
 
     return () => window.clearInterval(interval);
-  }, [isPaused, isRelaxed, openHandoffScreen, route.patienceDrainPerSec, screen, showToast]);
+  }, [dispatchGameplayEffect, isPaused, isRelaxed, openHandoffScreen, route.patienceDrainPerSec, screen]);
 
   // Speed bump + Dropped Cash Combo scheduler (spaced comfortably so events never pile up!)
   useEffect(() => {
@@ -852,12 +857,15 @@ export const App: React.FC = () => {
       setExtraSeatAdded(true);
       const extra = createExtraPassengerGroup(route);
       setGroups((prev) => [...prev, extra]);
-      soundEngine.playHorn();
-      showToast(pickRandom(EXTRA_SEAT_QUOTES), 'warning', 'meme', 6800);
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'extra_passenger_added',
+        presentation: { toastText: pickRandom(EXTRA_SEAT_QUOTES), toastTone: 'warning', soundCue: 'horn' },
+      });
     }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [extraSeatAdded, isPaused, route, screen, settledCount, showToast]);
+  }, [dispatchGameplayEffect, extraSeatAdded, isPaused, route, screen, settledCount]);
 
   const pickNextGroupAfter = useCallback(
     (updatedGroups: SeatGroup[], handledGroupId: string) => {
@@ -884,7 +892,6 @@ export const App: React.FC = () => {
       if (!target) return;
 
       if (target.state === 'sleeping') {
-        soundEngine.playWakeTap();
         const nextTaps = target.wakeTaps + 1;
         if (nextTaps < 2) {
           setGroups((prev) =>
@@ -892,7 +899,11 @@ export const App: React.FC = () => {
               g.id === groupId ? { ...g, wakeTaps: nextTaps } : g
             )
           );
-          showToast(pickRandom(SLEEPER_WAKE_FIRST_TAP), 'info', 'meme');
+          dispatchGameplayEffect({
+            meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+            reason: 'sleeper_wake_first_tap',
+            presentation: { toastText: pickRandom(SLEEPER_WAKE_FIRST_TAP), toastTone: 'info', soundCue: 'wake_tap' },
+          });
         } else {
           setGroups((prev) =>
             prev.map((g) =>
@@ -904,22 +915,30 @@ export const App: React.FC = () => {
           setSelectedGroupId(groupId);
           readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
           setStagedChange([]);
-          showToast(pickRandom(SLEEPER_WAKE_SECOND_TAP), 'success', 'meme');
+          dispatchGameplayEffect({
+            meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+            reason: 'sleeper_woke_up',
+            presentation: { toastText: pickRandom(SLEEPER_WAKE_SECOND_TAP), toastTone: 'success', soundCue: 'wake_tap' },
+          });
         }
         return;
       }
 
       if (target.state === 'idle') {
-        showToast(
-          'الراكب ده لسه مطلعش الأجرة.. ركز مع اللي باعتين فلوس!',
-          'info',
-          'action'
-        );
+        dispatchGameplayEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'idle_seat_selected',
+          presentation: { toastText: 'الراكب ده لسه مطلعش الأجرة.. ركز مع اللي باعتين فلوس!', toastTone: 'info', toastCategory: 'action' },
+        });
         return;
       }
 
       if (target.state === 'settled') {
-        showToast('الكرسي ده خالص ✅', 'success', 'action', 1800);
+        dispatchGameplayEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'settled_seat_selected',
+          presentation: { toastText: 'الكرسي ده خالص ✅', toastTone: 'success', toastCategory: 'action' },
+        });
         return;
       }
 
@@ -928,7 +947,7 @@ export const App: React.FC = () => {
       setStagedChange([]);
       soundEngine.playBill();
     },
-    [groups, isPaused, isRelaxed, showToast]
+    [dispatchGameplayEffect, groups, isPaused, isRelaxed]
   );
 
   // Pay Sami's own seat #3 (OGRA-001!)
@@ -959,27 +978,30 @@ export const App: React.FC = () => {
     setTotalTransactions(reduced.state.totalTransactions);
     setStagedChange(reduced.state.stagedChange);
     setSelectedGroupId(pickNextGroupAfter(reduced.state.groups, activeGroup.id));
-    soundEngine.playCoin();
-    showToast(
-      `تمام! دفعت أجرة نفسك (${formatEGP(route.fareHalves)} ج) عشان السواق ميقفشكش 😅`,
-      'success',
-      'meme'
-    );
-  }, [activeGroup, groups, pickNextGroupAfter, route.fareHalves, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+      reason: 'self_fare_collected',
+      presentation: {
+        toastText: `تمام! دفعت أجرة نفسك (${formatEGP(route.fareHalves)} ج) عشان السواق ميقفشكش 😅`,
+        toastTone: 'success', soundCue: 'coin',
+      },
+    });
+  }, [activeGroup, dispatchGameplayEffect, groups, pickNextGroupAfter, route.fareHalves]);
 
   // Recover dropped cash with passenger phone flashlight (OGRA-018 + 027 + 035)
   const handleRecoverDroppedCash = useCallback(() => {
     if (!droppedCash) return;
     setWallet((w) => addBillsToWallet(w, droppedCash.denoms));
     setDroppedCash(null);
-    setGoodwill((g) => Math.min(100, g + 10));
-    soundEngine.playSuccess();
-    showToast(
-      '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! الجدعنة لسه بخير (+10 جدعنة 💛)',
-      'goodwill',
-      'meme'
-    );
-  }, [droppedCash, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'GOODWILL_DELTA', amount: 10 },
+      reason: 'dropped_cash_recovered',
+      presentation: {
+        toastText: '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! الجدعنة لسه بخير (+10 جدعنة 💛)',
+        toastTone: 'goodwill', soundCue: 'success',
+      },
+    });
+  }, [dispatchGameplayEffect, droppedCash]);
 
   // Resolve "اتفضل!" food vs. fare gag (OGRA-026 / 039)
   const handleResolveFoodGag = useCallback(() => {

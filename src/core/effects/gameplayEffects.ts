@@ -8,7 +8,8 @@ export type SoundCue =
   | 'horn'
   | 'coin'
   | 'bill'
-  | 'speed_bump';
+  | 'speed_bump'
+  | 'wake_tap';
 
 export interface PresentationEffect {
   toastText?: string;
