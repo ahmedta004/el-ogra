@@ -63,6 +63,11 @@ export type GameCommand =
       effect: import('../effects/gameplayEffects').GameplayEffect;
       atMs: number;
     }
+  | {
+      type: 'EMIT_PRESENTATION_EFFECT';
+      effect: import('../effects/gameplayEffects').GameplayEffect;
+      atMs: number;
+    }
   | { type: 'RESET_SESSION'; atMs: number };
 
 export type TransactionSyncCause =

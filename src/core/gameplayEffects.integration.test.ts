@@ -80,6 +80,13 @@ describe('full gameplay effect integration', () => {
       ['driver_break_unavailable', 0, 0, 'error'],
       ['next_passenger_selected', 0, 0, 'bill'],
       ['notebook_change_suggestion_applied', 0, 0, 'coin'],
+      ['passenger_arrived', 0, 0, 'bill'],
+      ['handoff_complete', 0, 0, 'horn'],
+      ['handoff_perfect', 0, 0, 'victory'],
+      ['handoff_patience_zero', 0, 0, 'angry_driver'],
+      ['kiosk_purchase_unavailable', 0, 0, 'error'],
+      ['kiosk_change_pack_bought', 0, 0, 'coin'],
+      ['kiosk_tool_bought', 0, 0, 'success'],
     ] as const;
 
     scenarios.forEach(([reason, patience, goodwill, soundCue], index) => {

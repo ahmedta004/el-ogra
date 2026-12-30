@@ -122,6 +122,8 @@ export class GameController {
         return command.tripId === this.state.trip?.tripId && this.state.phase !== 'routes'
           ? undefined
           : 'Gameplay effects require the active trip identity.';
+      case 'EMIT_PRESENTATION_EFFECT':
+        return undefined;
       case 'COLLECT_FARE': {
         const group = this.getTransactionGroup(command.groupId);
         return group && ['passing', 'elderly_free', 'self_unpaid'].includes(group.state)
@@ -232,6 +234,8 @@ export class GameController {
           effect: command.effect,
           meters: applyGameplayEffect(this.state.meters, command.effect),
         };
+      case 'EMIT_PRESENTATION_EFFECT':
+        return { type: 'PRESENTATION_EFFECT_EMITTED', effect: command.effect };
       case 'RESET_SESSION':
         return { type: 'SESSION_RESET', previousPhase: this.state.phase };
     }
@@ -282,6 +286,8 @@ export class GameController {
           ...this.state,
           meters: applyGameplayEffect(this.state.meters, command.effect),
         };
+      case 'EMIT_PRESENTATION_EFFECT':
+        return this.state;
       case 'STAGE_CHANGE':
         return this.state.transaction
           ? {

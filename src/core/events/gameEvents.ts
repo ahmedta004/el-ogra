@@ -47,6 +47,7 @@ export type GameEvent =
       effect: GameplayEffect;
       meters: GameMeters;
     }
+  | { type: 'PRESENTATION_EFFECT_EMITTED'; effect: GameplayEffect }
   | { type: 'SESSION_RESET'; previousPhase: GamePhase };
 
 export interface EventEnvelope {

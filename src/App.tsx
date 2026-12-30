@@ -265,6 +265,30 @@ export const App: React.FC = () => {
         case 'bill': soundEngine.playBill(); break;
         case 'speed_bump': soundEngine.playSpeedBump(); soundEngine.playHorn(); break;
         case 'wake_tap': soundEngine.playWakeTap(); break;
+        case 'victory': soundEngine.playVictory(); break;
+      }
+      return true;
+    },
+    [showToast]
+  );
+
+  const dispatchPresentationEffect = useCallback(
+    (effect: GameplayEffect) => {
+      const result = lifecycleControllerRef.current.dispatch({
+        type: 'EMIT_PRESENTATION_EFFECT', effect, atMs: Date.now(),
+      });
+      if (!result.accepted) return false;
+      const presentation = effect.presentation;
+      if (presentation?.toastText) {
+        showToast(presentation.toastText, presentation.toastTone ?? 'info', presentation.toastCategory ?? 'meme');
+      }
+      switch (presentation?.soundCue) {
+        case 'success': soundEngine.playSuccess(); break;
+        case 'error': soundEngine.playError(); break;
+        case 'horn': soundEngine.playHorn(); break;
+        case 'coin': soundEngine.playCoin(); break;
+        case 'bill': soundEngine.playBill(); break;
+        case 'victory': soundEngine.playVictory(); break;
       }
       return true;
     },
@@ -587,17 +611,27 @@ export const App: React.FC = () => {
       }
 
       if (effectivePatience <= 0) {
-        soundEngine.playAngryDriver();
+        dispatchPresentationEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'handoff_patience_zero', presentation: { soundCue: 'angry_driver' },
+        });
       } else if (isPerfectWin) {
-        soundEngine.playVictory();
+        dispatchPresentationEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'handoff_perfect', presentation: { soundCue: 'victory' },
+        });
       } else {
-        soundEngine.playHorn();
+        dispatchPresentationEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'handoff_complete', presentation: { soundCue: 'horn' },
+        });
       }
 
       setScreen('handoff');
     },
     [
       computeRewardForHandoff,
+      dispatchPresentationEffect,
       goodwill,
       handoff.diffHalves,
       handoff.tornBillsAcceptedCount,
@@ -642,7 +676,10 @@ export const App: React.FC = () => {
       setGroups((prev) =>
         prev.map((g) => (g.id === nextIdle.id ? { ...g, state: nextState } : g))
       );
-      soundEngine.playBill();
+      dispatchPresentationEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'passenger_arrived', presentation: { soundCue: 'bill' },
+      });
       if (!selectedGroupId) {
         setSelectedGroupId(nextIdle.id);
         readingGraceMsRef.current = 2400;
@@ -650,7 +687,7 @@ export const App: React.FC = () => {
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [groups, isPaused, isRelaxed, route.arrivalIntervalMs, screen, selectedGroupId]);
+  }, [dispatchPresentationEffect, groups, isPaused, isRelaxed, route.arrivalIntervalMs, screen, selectedGroupId]);
 
   // 250ms simulation tick: breathable patience drain + reading grace period
   useEffect(() => {
@@ -1610,26 +1647,25 @@ export const App: React.FC = () => {
   }, [dispatchGameplayEffect, groups, handleSelectSeatGroup, isRelaxed]);
 
   const handleBuyTool = useCallback((tool: ToolUpgrade) => {
-    setProfile((prev) => {
-      if (prev.pocketEgp < tool.priceEgp) return prev;
-      if (tool.repeatable) {
-        if (prev.hasNextRideChangePack) return prev;
-        soundEngine.playCoin();
-        return {
-          ...prev,
-          pocketEgp: prev.pocketEgp - tool.priceEgp,
-          hasNextRideChangePack: true,
-        };
-      }
-      if (prev.ownedTools.includes(tool.id)) return prev;
-      soundEngine.playSuccess();
-      return {
-        ...prev,
-        pocketEgp: prev.pocketEgp - tool.priceEgp,
-        ownedTools: [...prev.ownedTools, tool.id],
-      };
+    if (profile.pocketEgp < tool.priceEgp) {
+      dispatchPresentationEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'kiosk_purchase_unavailable',
+        presentation: { toastText: 'المصروف مش مكفّي للأداة دي.', toastTone: 'warning', toastCategory: 'action', soundCue: 'error' },
+      });
+      return;
+    }
+    if (tool.repeatable && profile.hasNextRideChangePack) return;
+    if (!tool.repeatable && profile.ownedTools.includes(tool.id)) return;
+    setProfile((prev) => tool.repeatable
+      ? { ...prev, pocketEgp: prev.pocketEgp - tool.priceEgp, hasNextRideChangePack: true }
+      : { ...prev, pocketEgp: prev.pocketEgp - tool.priceEgp, ownedTools: [...prev.ownedTools, tool.id] });
+    dispatchPresentationEffect({
+      meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+      reason: tool.repeatable ? 'kiosk_change_pack_bought' : 'kiosk_tool_bought',
+      presentation: { soundCue: tool.repeatable ? 'coin' : 'success' },
     });
-  }, []);
+  }, [dispatchPresentationEffect, profile]);
 
   const openKioskFrom = (from: ScreenState) => {
     setKioskReturnScreen(from);
