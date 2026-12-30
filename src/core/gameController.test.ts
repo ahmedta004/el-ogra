@@ -88,6 +88,35 @@ describe('GameController lifecycle', () => {
     expect(returnToTrip.state.trip?.tripId).toBe('trip-test-001');
   });
 
+  it('stores a transaction snapshot and emits a summarized fare event', () => {
+    const controller = new GameController();
+    startTrip(controller);
+
+    const result = controller.dispatch({
+      type: 'SYNC_TRANSACTION_STATE',
+      cause: 'fare_collected',
+      atMs: 1_500,
+      transaction: {
+        groups: [],
+        wallet: { 1: 2, 2: 1, 10: 0, 20: 0, 40: 0, 100: 0, 200: 0, 400: 0 },
+        stagedChange: [2, 1],
+        selectedGroupId: null,
+        totalTransactions: 1,
+        mistakesCount: 0,
+        tornBillsAcceptedCount: 0,
+      },
+    });
+
+    expect(result.accepted).toBe(true);
+    expect(result.state.transaction?.totalTransactions).toBe(1);
+    expect(result.events[0]?.event).toMatchObject({
+      type: 'TRANSACTION_STATE_SYNCED',
+      cause: 'fare_collected',
+      walletTotalHalves: 4,
+      stagedChangeHalves: 3,
+    });
+  });
+
   it('emits events to subscribers and allows unsubscribe', () => {
     const controller = new GameController();
     const listener = vi.fn();

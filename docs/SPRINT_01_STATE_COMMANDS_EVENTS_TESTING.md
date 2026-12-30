@@ -8,14 +8,15 @@
 
 ### داخل Sprint 1
 
-1. إنشاء `GameState` صغير ومحدد المسؤولية لدورة حياة التطبيق والرحلة.
+1. إنشاء `GameState` محدد المسؤولية لدورة حياة التطبيق والرحلة وtransaction snapshot.
 2. تعريف `GameCommand` كمدخل وحيد للانتقالات lifecycle.
 3. تعريف `GameEvent` و`EventEnvelope` لتسجيل الأحداث وإتاحة الاشتراك بها.
 4. إنشاء `GameController` deterministic بلا `Date.now()` أو `Math.random()` داخله.
 5. ربط lifecycle الحالي في `App.tsx` عبر compatibility bridge.
 6. إضافة typecheck واختبارات unit باستخدام Vitest.
 7. إضافة regression guard يمنع مكافأة رحلة خرجت قبل إتمام أول معاملة.
-8. تثبيت baseline build قبل التعديل وبعده.
+8. مزامنة `groups`, `wallet`, `stagedChange`, وtransaction counters مع الـcore عبر command typed.
+9. تثبيت baseline build قبل التعديل وبعده.
 
 ### خارج Sprint 1
 
@@ -59,7 +60,7 @@ GameController
 - `eventLog` محدود بآخر 100 حدث.
 - `lastRejectedCommand` للتشخيص من غير كسر الواجهة.
 
-الـwallet والـseat groups والـpatience ما زالت في `App.tsx` عمدًا. نقلها في سبرنت منفصل يسمح بعمل characterization tests قبل تغيير مصدر الحقيقة.
+الـwallet والـseat groups ما زالت تُدار في `App.tsx` كـrender source أثناء هذه المرحلة، لكن يوجد لها transaction snapshot داخل `GameState` يتم تحديثه عبر `SYNC_TRANSACTION_STATE` ويصدر `TRANSACTION_STATE_SYNCED`. هذا هو compatibility migration الذي يثبت عقد البيانات قبل تحويل الأزرار نفسها إلى intent commands.
 
 ### Commands
 
@@ -137,6 +138,8 @@ npm run build
 - pause لا يعمل من `routes` أو `handoff`.
 - return from handoff يحافظ على `tripId`.
 - rejected command لا يضيف event إلى `eventLog`.
+- transaction snapshot يحتوي آخر groups وwallet وstaged change والعدادات.
+- `TRANSACTION_STATE_SYNCED` يلخص wallet total وstaged change وtransaction count.
 - event sequence يزيد بترتيب deterministic.
 - `npm test`, `npm run typecheck`, و`npm run build` تنجح معًا.
 - فتح handoff قبل أول transaction لا يمنح reward.
@@ -144,7 +147,7 @@ npm run build
 
 ## استراتيجية عدم كسر النسخة الحالية
 
-1. الـlegacy state ما زال مصدر الحقيقة للتفاصيل التي لم تُنقل.
+1. الـlegacy state ما زال render source للتفاصيل التي لم تُنقل بالكامل.
 2. الـcore لا يرسم UI ولا يغير storage ولا يشغل audio.
 3. bridge موجود في `App.tsx` ويمكن تعطيله في commit واحد إذا ظهرت مشكلة.
 4. كل transition جديد يحافظ على handlers القديمة بعد نجاح dispatch.
@@ -172,8 +175,8 @@ npm run build
 
 ## Sprint 2 المقترح
 
-1. استخراج `TripState` للـseat groups والـwallet داخل reducer مستقل.
-2. نقل commands الخاصة بالمعاملات مثل `COLLECT_FARE`, `STAGE_CHANGE`, `SETTLE_TRANSACTION`.
+1. تحويل `SYNC_TRANSACTION_STATE` إلى intent commands مثل `COLLECT_FARE`, `STAGE_CHANGE`, `SETTLE_TRANSACTION`.
+2. جعل `GameState.transaction` مصدر الحقيقة الوحيد بعد characterization tests.
 3. إضافة characterization tests لحساب الفكة وdriver handoff.
 4. جعل `tripGenerator` يقبل RNG interface مع seed محفوظ في `GameState`.
 5. إضافة command trace في development mode فقط.

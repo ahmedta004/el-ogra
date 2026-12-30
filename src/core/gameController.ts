@@ -10,6 +10,7 @@ import {
   type GamePhase,
   type GameState,
 } from './state/gameState';
+import { getWalletTotal } from '../engine/money';
 
 export interface DispatchResult {
   accepted: boolean;
@@ -104,6 +105,12 @@ export class GameController {
           : 'Only an active trip can open the handoff screen.';
       case 'RETURN_TO_ROUTES':
         return undefined;
+      case 'SYNC_TRANSACTION_STATE':
+        return this.state.phase === 'playing' ||
+          this.state.phase === 'paused' ||
+          this.state.phase === 'handoff'
+          ? undefined
+          : 'Transaction state requires an active lifecycle.';
       case 'RESET_SESSION':
         return undefined;
     }
@@ -133,6 +140,18 @@ export class GameController {
         };
       case 'RETURN_TO_ROUTES':
         return { type: 'RETURNED_TO_ROUTES', tripId: this.state.trip?.tripId ?? null };
+      case 'SYNC_TRANSACTION_STATE':
+        return {
+          type: 'TRANSACTION_STATE_SYNCED',
+          cause: command.cause,
+          groupCount: command.transaction.groups.length,
+          walletTotalHalves: getWalletTotal(command.transaction.wallet),
+          stagedChangeHalves: command.transaction.stagedChange.reduce(
+            (sum, denom) => sum + denom,
+            0
+          ),
+          totalTransactions: command.transaction.totalTransactions,
+        };
       case 'RESET_SESSION':
         return { type: 'SESSION_RESET', previousPhase: this.state.phase };
     }
@@ -164,6 +183,12 @@ export class GameController {
           ...this.state,
           phase: 'routes',
           trip: null,
+          transaction: null,
+        };
+      case 'SYNC_TRANSACTION_STATE':
+        return {
+          ...this.state,
+          transaction: command.transaction,
         };
       case 'RESET_SESSION':
         return createInitialGameState();

@@ -1,4 +1,5 @@
 import type { GamePhase } from '../state/gameState';
+import type { TransactionSyncCause } from '../commands/gameCommands';
 
 /** Domain events emitted after an accepted lifecycle command. */
 export type GameEvent =
@@ -14,6 +15,14 @@ export type GameEvent =
   | { type: 'TRIP_RESUMED_FROM_HANDOFF'; tripId: string }
   | { type: 'HANDOFF_OPENED'; tripId: string; forced: boolean }
   | { type: 'RETURNED_TO_ROUTES'; tripId: string | null }
+  | {
+      type: 'TRANSACTION_STATE_SYNCED';
+      cause: TransactionSyncCause;
+      groupCount: number;
+      walletTotalHalves: number;
+      stagedChangeHalves: number;
+      totalTransactions: number;
+    }
   | { type: 'SESSION_RESET'; previousPhase: GamePhase };
 
 export interface EventEnvelope {

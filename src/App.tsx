@@ -123,6 +123,46 @@ export const App: React.FC = () => {
     saveProfile(profile);
   }, [profile]);
 
+  // Phase One transaction bridge. React remains the render source while the
+  // core receives an immutable snapshot and emits a typed transaction event.
+  // This lets us migrate individual fare intents without duplicating money
+  // rules inside a second reducer.
+  useEffect(() => {
+    if (lifecycleControllerRef.current.getState().phase === 'routes') return;
+
+    const cause =
+      stagedChange.length > 0
+        ? 'change_staged'
+        : totalTransactions > 0
+          ? 'fare_collected'
+          : groups.length > 0
+            ? 'passenger_updated'
+            : 'wallet_updated';
+
+    lifecycleControllerRef.current.dispatch({
+      type: 'SYNC_TRANSACTION_STATE',
+      transaction: {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      cause,
+      atMs: Date.now(),
+    });
+  }, [
+    groups,
+    mistakesCount,
+    selectedGroupId,
+    stagedChange,
+    tornBillsAcceptedCount,
+    totalTransactions,
+    wallet,
+  ]);
+
   // Stacked, hover-pausable toast manager (comedy/event toasts stay readable for ~6s!)
   const showToast = useCallback(
     (

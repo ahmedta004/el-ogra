@@ -1,5 +1,6 @@
 import type { GameCommandType } from '../commands/gameCommands';
 import type { EventEnvelope } from '../events/gameEvents';
+import type { DenomHalves, SeatGroup, Wallet } from '../../types/game';
 
 export const CORE_STATE_VERSION = 1 as const;
 export const MAX_EVENT_LOG_LENGTH = 100;
@@ -21,10 +22,22 @@ export interface RejectedCommand {
   atMs: number;
 }
 
+/** Transaction snapshot mirrored from the legacy UI during the migration. */
+export interface TransactionState {
+  groups: SeatGroup[];
+  wallet: Wallet;
+  stagedChange: DenomHalves[];
+  selectedGroupId: string | null;
+  totalTransactions: number;
+  mistakesCount: number;
+  tornBillsAcceptedCount: number;
+}
+
 export interface GameState {
   version: typeof CORE_STATE_VERSION;
   phase: GamePhase;
   trip: CoreTripState | null;
+  transaction: TransactionState | null;
   sequence: number;
   eventLog: EventEnvelope[];
   lastRejectedCommand?: RejectedCommand;
@@ -34,6 +47,7 @@ export const createInitialGameState = (): GameState => ({
   version: CORE_STATE_VERSION,
   phase: 'routes',
   trip: null,
+  transaction: null,
   sequence: 0,
   eventLog: [],
 });

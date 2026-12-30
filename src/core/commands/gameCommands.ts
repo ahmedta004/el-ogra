@@ -19,6 +19,21 @@ export type GameCommand =
   | { type: 'RETURN_TO_TRIP'; atMs: number }
   | { type: 'OPEN_HANDOFF'; atMs: number; forced: boolean }
   | { type: 'RETURN_TO_ROUTES'; atMs: number }
+  | {
+      type: 'SYNC_TRANSACTION_STATE';
+      transaction: import('../state/gameState').TransactionState;
+      cause: TransactionSyncCause;
+      atMs: number;
+    }
   | { type: 'RESET_SESSION'; atMs: number };
+
+export type TransactionSyncCause =
+  | 'trip_initialized'
+  | 'passenger_updated'
+  | 'fare_collected'
+  | 'fare_held'
+  | 'change_staged'
+  | 'change_cleared'
+  | 'wallet_updated';
 
 export type GameCommandType = GameCommand['type'];
