@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { SetStateAction } from 'react';
 import { ROUTES, getRouteById } from './data/routes';
 import {
   BREAK_BILL_DRIVER_QUOTES,
@@ -48,6 +49,8 @@ import { ToastBanner } from './components/ToastBanner';
 import { GameController } from './core/gameController';
 import { calculateHandoffReward } from './core/scoring/handoffReward';
 import { reduceTransaction } from './core/transactions/transactionReducer';
+import type { TransactionSyncCause } from './core/commands/gameCommands';
+import type { TransactionState } from './core/state/gameState';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -71,11 +74,7 @@ export const App: React.FC = () => {
   const [shiftMode, setShiftMode] = useState(false);
   const [shiftIndex, setShiftIndex] = useState(0);
 
-  const [groups, setGroups] = useState<SeatGroup[]>([]);
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [wallet, setWallet] = useState<Wallet>(() => createStartingWallet(25));
   const [startingWalletTotalHalves, setStartingWalletTotalHalves] = useState(212);
-  const [stagedChange, setStagedChange] = useState<DenomHalves[]>([]);
 
   const [patience, setPatience] = useState(100);
   const [goodwill, setGoodwill] = useState(profile.goodwill);
@@ -88,9 +87,6 @@ export const App: React.FC = () => {
   const [peerCallCooldownSec, setPeerCallCooldownSec] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const [tornBillsAcceptedCount, setTornBillsAcceptedCount] = useState(0);
-  const [mistakesCount, setMistakesCount] = useState(0);
-  const [totalTransactions, setTotalTransactions] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [rewardClaimedThisTrip, setRewardClaimedThisTrip] = useState(0);
 
@@ -105,13 +101,58 @@ export const App: React.FC = () => {
   const lastEventAtMsRef = useRef(0);
   const speedBumpClearRef = useRef<number | null>(null);
   const tripStartedAtRef = useRef<number>(Date.now());
+  const lifecycleControllerRef = useRef(new GameController());
+  const [, setCoreRevision] = useState(0);
+  const controller = lifecycleControllerRef.current;
+  const transaction = controller.getState().transaction;
+  const groups = transaction?.groups ?? [];
+  const selectedGroupId = transaction?.selectedGroupId ?? null;
+  const wallet = transaction?.wallet ?? createStartingWallet(25);
+  const stagedChange = transaction?.stagedChange ?? [];
+  const tornBillsAcceptedCount = transaction?.tornBillsAcceptedCount ?? 0;
+  const mistakesCount = transaction?.mistakesCount ?? 0;
+  const totalTransactions = transaction?.totalTransactions ?? 0;
   const groupsRef = useRef(groups);
   groupsRef.current = groups;
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
-  // Compatibility bridge for Sprint 1. Legacy gameplay state remains in App
-  // while lifecycle transitions are validated and evented by the core.
-  const lifecycleControllerRef = useRef(new GameController());
+
+  useEffect(() => controller.subscribe(() => setCoreRevision((value) => value + 1)), [controller]);
+
+  const commitTransactionPatch = useCallback(
+    (patch: Partial<TransactionState>, cause: TransactionSyncCause = 'passenger_updated') => {
+      const current = lifecycleControllerRef.current.getState().transaction;
+      if (!current) return;
+      lifecycleControllerRef.current.dispatch({
+        type: 'SYNC_TRANSACTION_STATE',
+        transaction: { ...current, ...patch },
+        cause,
+        atMs: Date.now(),
+      });
+    },
+    []
+  );
+
+  const setTransactionField = <K extends keyof TransactionState>(
+    key: K,
+    value: SetStateAction<TransactionState[K]>,
+    cause: TransactionSyncCause = 'passenger_updated'
+  ) => {
+    const current = lifecycleControllerRef.current.getState().transaction;
+    if (!current) return;
+    const next = typeof value === 'function'
+      ? (value as (previous: TransactionState[K]) => TransactionState[K])(current[key])
+      : value;
+    commitTransactionPatch({ [key]: next } as Pick<TransactionState, K>, cause);
+  };
+
+  const setGroups = (value: SetStateAction<SeatGroup[]>) => setTransactionField('groups', value);
+  const setSelectedGroupId = (value: SetStateAction<string | null>) => setTransactionField('selectedGroupId', value, 'passenger_updated');
+  const setWallet = (value: SetStateAction<Wallet>) => setTransactionField('wallet', value, 'wallet_updated');
+  const setStagedChange = (value: SetStateAction<DenomHalves[]>) => setTransactionField('stagedChange', value, 'change_staged');
+  const setTornBillsAcceptedCount = (value: SetStateAction<number>) => setTransactionField('tornBillsAcceptedCount', value);
+  const setMistakesCount = (value: SetStateAction<number>) => setTransactionField('mistakesCount', value);
+  const setTotalTransactions = (value: SetStateAction<number>) => setTransactionField('totalTransactions', value, 'fare_collected');
 
   const isRelaxed = profile.paceMode !== 'fast';
   const hasCasio = profile.ownedTools.includes('casio_calculator');
@@ -123,45 +164,6 @@ export const App: React.FC = () => {
     saveProfile(profile);
   }, [profile]);
 
-  // Phase One transaction bridge. React remains the render source while the
-  // core receives an immutable snapshot and emits a typed transaction event.
-  // This lets us migrate individual fare intents without duplicating money
-  // rules inside a second reducer.
-  useEffect(() => {
-    if (lifecycleControllerRef.current.getState().phase === 'routes') return;
-
-    const cause =
-      stagedChange.length > 0
-        ? 'change_staged'
-        : totalTransactions > 0
-          ? 'fare_collected'
-          : groups.length > 0
-            ? 'passenger_updated'
-            : 'wallet_updated';
-
-    lifecycleControllerRef.current.dispatch({
-      type: 'SYNC_TRANSACTION_STATE',
-      transaction: {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      cause,
-      atMs: Date.now(),
-    });
-  }, [
-    groups,
-    mistakesCount,
-    selectedGroupId,
-    stagedChange,
-    tornBillsAcceptedCount,
-    totalTransactions,
-    wallet,
-  ]);
 
   // Stacked, hover-pausable toast manager (comedy/event toasts stay readable for ~6s!)
   const showToast = useCallback(
@@ -265,6 +267,21 @@ export const App: React.FC = () => {
       const firstActive = tripGroups.find(
         (g) => g.state === 'passing' || g.state === 'elderly_free'
       );
+
+      controller.dispatch({
+        type: 'SYNC_TRANSACTION_STATE',
+        transaction: {
+          groups: tripGroups,
+          wallet: initialWallet,
+          stagedChange: [],
+          selectedGroupId: firstActive?.id ?? null,
+          totalTransactions: 0,
+          mistakesCount: 0,
+          tornBillsAcceptedCount: 0,
+        },
+        cause: 'trip_initialized',
+        atMs: startedAtMs,
+      });
 
       if (usePack) {
         setProfile((prev) => ({ ...prev, hasNextRideChangePack: false }));
