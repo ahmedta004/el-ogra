@@ -4,6 +4,7 @@
 
 ### لعبة 2D استراتيجية-كوميدية عن «الكرسي الملعون ورا السواق» في الميكروباص المصري!
 
+[![العب الآن أونلاين](https://img.shields.io/badge/🎮_العب_اللعبة_أونلاين_الآن-GitHub_Pages-10B981?style=for-the-badge)](https://ahmedta004.github.io/el-ogra/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
