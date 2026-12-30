@@ -57,6 +57,12 @@ export type GameCommand =
       reason: string;
       atMs: number;
     }
+  | {
+      type: 'APPLY_GAMEPLAY_EFFECT';
+      tripId: string;
+      effect: import('../effects/gameplayEffects').GameplayEffect;
+      atMs: number;
+    }
   | { type: 'RESET_SESSION'; atMs: number };
 
 export type TransactionSyncCause =

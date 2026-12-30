@@ -251,4 +251,46 @@ describe('GameController lifecycle', () => {
     expect(exit.state.transaction).toBeNull();
     expect(exit.state.meters).toEqual({ patience: 92, goodwill: 25 });
   });
+
+  it('applies a complete obstacle and reward sequence exactly once', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP',
+      tripId: 'effects-trip',
+      chapterId: 'chapter-01',
+      routeId: 'balad-12-5',
+      seed: 11,
+      initialGoodwill: 25,
+      atMs: 1_000,
+    });
+
+    const obstacle = controller.dispatch({
+      type: 'APPLY_GAMEPLAY_EFFECT',
+      tripId: 'effects-trip',
+      effect: {
+        meter: { type: 'PATIENCE_DELTA', amount: -6 },
+        reason: 'torn_bill',
+        presentation: { toastTone: 'danger', soundCue: 'angry_driver' },
+      },
+      atMs: 2_000,
+    });
+    const reward = controller.dispatch({
+      type: 'APPLY_GAMEPLAY_EFFECT',
+      tripId: 'effects-trip',
+      effect: {
+        meter: { type: 'BOTH_DELTA', patience: 12, goodwill: 15 },
+        reason: 'elderly_free_ride_returned',
+        presentation: { toastTone: 'goodwill', soundCue: 'success' },
+      },
+      atMs: 3_000,
+    });
+
+    expect(obstacle.state.meters).toEqual({ patience: 94, goodwill: 25 });
+    expect(reward.state.meters).toEqual({ patience: 100, goodwill: 40 });
+    expect(reward.state.eventLog.filter((entry) => entry.event.type === 'GAMEPLAY_EFFECT_APPLIED')).toHaveLength(2);
+    expect(reward.events[0]?.event).toMatchObject({
+      type: 'GAMEPLAY_EFFECT_APPLIED',
+      effect: { reason: 'elderly_free_ride_returned' },
+    });
+  });
 });

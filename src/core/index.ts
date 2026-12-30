@@ -28,3 +28,5 @@ export type {
 } from './transactions/transactionReducer';
 export { applyMeterEffect, clampMeter } from './effects/meterEffects';
 export type { GameMeters, MeterEffect } from './effects/meterEffects';
+export { applyGameplayEffect } from './effects/gameplayEffects';
+export type { GameplayEffect, PresentationEffect, SoundCue } from './effects/gameplayEffects';

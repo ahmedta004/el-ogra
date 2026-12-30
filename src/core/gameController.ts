@@ -12,6 +12,7 @@ import {
 } from './state/gameState';
 import { getWalletTotal } from '../engine/money';
 import { applyMeterEffect } from './effects/meterEffects';
+import { applyGameplayEffect } from './effects/gameplayEffects';
 
 export interface DispatchResult {
   accepted: boolean;
@@ -117,6 +118,10 @@ export class GameController {
         return command.tripId === this.state.trip?.tripId && this.state.phase !== 'routes'
           ? undefined
           : 'Meters require the active trip identity.';
+      case 'APPLY_GAMEPLAY_EFFECT':
+        return command.tripId === this.state.trip?.tripId && this.state.phase !== 'routes'
+          ? undefined
+          : 'Gameplay effects require the active trip identity.';
       case 'COLLECT_FARE': {
         const group = this.getTransactionGroup(command.groupId);
         return group && ['passing', 'elderly_free', 'self_unpaid'].includes(group.state)
@@ -220,6 +225,13 @@ export class GameController {
           reason: command.reason,
           meters: this.applyMeterCommand(command),
         };
+      case 'APPLY_GAMEPLAY_EFFECT':
+        return {
+          type: 'GAMEPLAY_EFFECT_APPLIED',
+          tripId: command.tripId,
+          effect: command.effect,
+          meters: applyGameplayEffect(this.state.meters, command.effect),
+        };
       case 'RESET_SESSION':
         return { type: 'SESSION_RESET', previousPhase: this.state.phase };
     }
@@ -265,6 +277,11 @@ export class GameController {
       case 'APPLY_METER_EFFECT':
       case 'SET_METERS':
         return { ...this.state, meters: this.applyMeterCommand(command) };
+      case 'APPLY_GAMEPLAY_EFFECT':
+        return {
+          ...this.state,
+          meters: applyGameplayEffect(this.state.meters, command.effect),
+        };
       case 'STAGE_CHANGE':
         return this.state.transaction
           ? {

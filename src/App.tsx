@@ -52,6 +52,7 @@ import { reduceTransaction } from './core/transactions/transactionReducer';
 import type { TransactionSyncCause } from './core/commands/gameCommands';
 import type { TransactionState } from './core/state/gameState';
 import type { GameMeters } from './core/effects/meterEffects';
+import type { GameplayEffect } from './core/effects/gameplayEffects';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -235,6 +236,37 @@ export const App: React.FC = () => {
     toastRemainingRef.current.delete(id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const dispatchGameplayEffect = useCallback(
+    (effect: GameplayEffect) => {
+      const tripId = lifecycleControllerRef.current.getState().trip?.tripId;
+      if (!tripId) return false;
+      const result = lifecycleControllerRef.current.dispatch({
+        type: 'APPLY_GAMEPLAY_EFFECT',
+        tripId,
+        effect,
+        atMs: Date.now(),
+      });
+      if (!result.accepted) return false;
+      const presentation = effect.presentation;
+      if (presentation?.toastText) {
+        showToast(
+          presentation.toastText,
+          presentation.toastTone ?? 'info',
+          presentation.toastCategory ?? 'meme'
+        );
+      }
+      switch (presentation?.soundCue) {
+        case 'success': soundEngine.playSuccess(); break;
+        case 'error': soundEngine.playError(); break;
+        case 'angry_driver': soundEngine.playAngryDriver(); break;
+        case 'horn': soundEngine.playHorn(); break;
+        case 'coin': soundEngine.playCoin(); break;
+      }
+      return true;
+    },
+    [showToast]
+  );
 
   // Tick toast lifetimes (pauses automatically while user hovers a toast OR pauses game!)
   useEffect(() => {
@@ -1204,16 +1236,17 @@ export const App: React.FC = () => {
     setGroups(updatedGroups);
     setTotalTransactions(reduced.state.totalTransactions);
     setStagedChange(reduced.state.stagedChange);
-    setPatience((p) => Math.min(100, p + 12));
-    setGoodwill((gw) => Math.min(100, gw + 15));
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
-    soundEngine.playSuccess();
-    showToast(
-      '💛 الله يكرمك يا ابني! الحاج بيدعيلك (+12% خُلُق • +15 جدعنة)',
-      'goodwill',
-      'meme'
-    );
-  }, [activeGroup, groups, pickNextGroupAfter, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'BOTH_DELTA', patience: 12, goodwill: 15 },
+      reason: 'elderly_free_ride_returned',
+      presentation: {
+        toastText: '💛 الله يكرمك يا ابني! الحاج بيدعيلك (+12% خُلُق • +15 جدعنة)',
+        toastTone: 'goodwill',
+        soundCue: 'success',
+      },
+    });
+  }, [activeGroup, dispatchGameplayEffect, groups, pickNextGroupAfter]);
 
   const handleAddChangeDenom = useCallback(
     (denom: DenomHalves) => {
@@ -1354,23 +1387,23 @@ export const App: React.FC = () => {
 
     setWallet(reduced.state.wallet);
     setStagedChange(reduced.state.stagedChange);
-    setPatience((p) => {
-      const nextP = Math.max(0, p - 8);
-      if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
-      return nextP;
+    dispatchGameplayEffect({
+      meter: { type: 'PATIENCE_DELTA', amount: -8 },
+      reason: 'driver_break_bill',
+      presentation: {
+        toastText: `${pickRandom(BREAK_BILL_DRIVER_QUOTES)} (-8% خُلُق)`,
+        toastTone: 'info',
+        soundCue: 'horn',
+      },
     });
-    soundEngine.playCoin();
-    soundEngine.playHorn();
-    showToast(
-      `${pickRandom(BREAK_BILL_DRIVER_QUOTES)} (-8% خُلُق)`,
-      'info',
-      'meme'
-    );
+    if (lifecycleControllerRef.current.getState().meters.patience <= 0) {
+      window.setTimeout(() => openHandoffScreen(0), 60);
+    }
   }, [
     groups,
     isPaused,
     mistakesCount,
-    openHandoffScreen,
+    dispatchGameplayEffect,
     route.hasHalfPound,
     selectedGroupId,
     showToast,
