@@ -46,6 +46,7 @@ import { ActiveTransactionTray } from './components/ActiveTransactionTray';
 import { WalletDrawer } from './components/WalletDrawer';
 import { DriverHandoff } from './components/DriverHandoff';
 import { ToastBanner } from './components/ToastBanner';
+import { GameController } from './core/gameController';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -107,6 +108,9 @@ export const App: React.FC = () => {
   groupsRef.current = groups;
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
+  // Compatibility bridge for Sprint 1. Legacy gameplay state remains in App
+  // while lifecycle transitions are validated and evented by the core.
+  const lifecycleControllerRef = useRef(new GameController());
 
   const isRelaxed = profile.paceMode !== 'fast';
   const hasCasio = profile.ownedTools.includes('casio_calculator');
@@ -202,6 +206,17 @@ export const App: React.FC = () => {
   const startTrip = useCallback(
     (targetRoute: RouteConfig, isShift = false, nextShiftIndex = 0) => {
       soundEngine.unlock();
+      const startedAtMs = Date.now();
+      const lifecycleResult = lifecycleControllerRef.current.dispatch({
+        type: 'START_TRIP',
+        tripId: `${targetRoute.id}-${startedAtMs}`,
+        chapterId: 'chapter-01-exam-week',
+        routeId: targetRoute.id,
+        seed: startedAtMs,
+        atMs: startedAtMs,
+      });
+      if (!lifecycleResult.accepted) return;
+
       const usePack = profile.hasNextRideChangePack;
       const initialWallet = createStartingWallet(targetRoute.fareHalves, usePack);
       const initialTotal = getWalletTotal(initialWallet);
@@ -241,8 +256,8 @@ export const App: React.FC = () => {
       setElapsedSec(0);
       setRewardClaimedThisTrip(0);
       readingGraceMsRef.current = 4000;
-      lastEventAtMsRef.current = Date.now();
-      tripStartedAtRef.current = Date.now();
+      lastEventAtMsRef.current = startedAtMs;
+      tripStartedAtRef.current = startedAtMs;
       setScreen('playing');
       soundEngine.playHorn();
       showToast(
@@ -389,6 +404,9 @@ export const App: React.FC = () => {
 
   const computeRewardForHandoff = useCallback(
     (effectivePatience: number) => {
+      // The player may still open the handoff screen early, but an untouched
+      // trip cannot be scored as a perfect run or grant a free reward.
+      if (totalTransactions === 0) return 0;
       if (effectivePatience <= 0) return 5;
       if (handoff.diffHalves === 0 && handoff.tornBillsAcceptedCount === 0) {
         return route.baseRewardEgp + (mistakesCount === 0 ? 15 : 5);
@@ -404,11 +422,19 @@ export const App: React.FC = () => {
       mistakesCount,
       route.baseRewardEgp,
       route.fareHalves,
+      totalTransactions,
     ]
   );
 
   const openHandoffScreen = useCallback(
     (forcedPatience?: number) => {
+      const lifecycleResult = lifecycleControllerRef.current.dispatch({
+        type: 'OPEN_HANDOFF',
+        atMs: Date.now(),
+        forced: forcedPatience !== undefined,
+      });
+      if (!lifecycleResult.accepted) return;
+
       soundEngine.stopCassette();
       setCassettePlaying(false);
       setCassetteBlasting(false);
@@ -422,6 +448,7 @@ export const App: React.FC = () => {
       const deltaToCredit = Math.max(0, earned - rewardClaimedThisTrip);
       const isPerfectWin =
         effectivePatience > 0 &&
+        totalTransactions > 0 &&
         handoff.diffHalves === 0 &&
         handoff.tornBillsAcceptedCount === 0;
 
@@ -461,6 +488,7 @@ export const App: React.FC = () => {
       patience,
       rewardClaimedThisTrip,
       route.id,
+      totalTransactions,
     ]
   );
 
@@ -1213,16 +1241,20 @@ export const App: React.FC = () => {
   }, []);
 
   const handleTogglePause = useCallback(() => {
-    setIsPaused((prev) => {
-      const next = !prev;
-      if (next) {
-        soundEngine.stopCassette();
-      } else if (cassettePlaying && !profile.muted) {
-        soundEngine.startCassette();
-      }
-      return next;
+    const next = !isPaused;
+    const lifecycleResult = lifecycleControllerRef.current.dispatch({
+      type: next ? 'PAUSE_GAME' : 'RESUME_GAME',
+      atMs: Date.now(),
     });
-  }, [cassettePlaying, profile.muted]);
+    if (!lifecycleResult.accepted) return;
+
+    if (next) {
+      soundEngine.stopCassette();
+    } else if (cassettePlaying && !profile.muted) {
+      soundEngine.startCassette();
+    }
+    setIsPaused(next);
+  }, [cassettePlaying, isPaused, profile.muted]);
 
   const handleChangePaceMode = useCallback((mode: PaceMode) => {
     setProfile((prev) => ({ ...prev, paceMode: mode }));
@@ -1319,6 +1351,12 @@ export const App: React.FC = () => {
         pocketEgpAfter={profile.pocketEgp}
         hasNextShiftRoute={shiftMode && shiftIndex + 1 < ROUTES.length}
         onJumpBackToBus={() => {
+          const lifecycleResult = lifecycleControllerRef.current.dispatch({
+            type: 'RETURN_TO_TRIP',
+            atMs: Date.now(),
+          });
+          if (!lifecycleResult.accepted) return;
+
           const next =
             groups.find((g) => g.state === 'self_unpaid') ??
             groups.find((g) => g.state === 'waiting_change') ??
@@ -1343,6 +1381,10 @@ export const App: React.FC = () => {
         }}
         onOpenKiosk={() => openKioskFrom('handoff')}
         onBackToRoutes={() => {
+          lifecycleControllerRef.current.dispatch({
+            type: 'RETURN_TO_ROUTES',
+            atMs: Date.now(),
+          });
           soundEngine.stopCassette();
           setCassettePlaying(false);
           setScreen('start');
@@ -1387,6 +1429,10 @@ export const App: React.FC = () => {
           onTogglePause={handleTogglePause}
           onOpenHandoff={() => openHandoffScreen()}
           onBackToStart={() => {
+            lifecycleControllerRef.current.dispatch({
+              type: 'RETURN_TO_ROUTES',
+              atMs: Date.now(),
+            });
             soundEngine.stopCassette();
             setCassettePlaying(false);
             setIsPaused(false);
@@ -1475,6 +1521,10 @@ export const App: React.FC = () => {
                 type="button"
                 className="btn-copy-result"
                 onClick={() => {
+                  lifecycleControllerRef.current.dispatch({
+                    type: 'RETURN_TO_ROUTES',
+                    atMs: Date.now(),
+                  });
                   soundEngine.stopCassette();
                   setCassettePlaying(false);
                   setIsPaused(false);

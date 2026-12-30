@@ -1,0 +1,19 @@
+export { GameController } from './gameController';
+export type { DispatchResult } from './gameController';
+export type { GameCommand, GameCommandType } from './commands/gameCommands';
+export type {
+  EventEnvelope,
+  GameEvent,
+  GameEventListener,
+} from './events/gameEvents';
+export {
+  CORE_STATE_VERSION,
+  createInitialGameState,
+  MAX_EVENT_LOG_LENGTH,
+} from './state/gameState';
+export type {
+  CoreTripState,
+  GamePhase,
+  GameState,
+  RejectedCommand,
+} from './state/gameState';

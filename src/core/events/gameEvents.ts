@@ -1,0 +1,25 @@
+import type { GamePhase } from '../state/gameState';
+
+/** Domain events emitted after an accepted lifecycle command. */
+export type GameEvent =
+  | {
+      type: 'TRIP_STARTED';
+      tripId: string;
+      chapterId: string;
+      routeId: string;
+      seed: number;
+    }
+  | { type: 'GAME_PAUSED'; tripId: string }
+  | { type: 'GAME_RESUMED'; tripId: string }
+  | { type: 'TRIP_RESUMED_FROM_HANDOFF'; tripId: string }
+  | { type: 'HANDOFF_OPENED'; tripId: string; forced: boolean }
+  | { type: 'RETURNED_TO_ROUTES'; tripId: string | null }
+  | { type: 'SESSION_RESET'; previousPhase: GamePhase };
+
+export interface EventEnvelope {
+  sequence: number;
+  atMs: number;
+  event: GameEvent;
+}
+
+export type GameEventListener = (event: EventEnvelope) => void;
