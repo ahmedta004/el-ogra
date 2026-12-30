@@ -48,6 +48,7 @@ import { DriverHandoff } from './components/DriverHandoff';
 import { ToastBanner } from './components/ToastBanner';
 import { GameController } from './core/gameController';
 import { calculateHandoffReward } from './core/scoring/handoffReward';
+import { reduceTransaction } from './core/transactions/transactionReducer';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -854,16 +855,24 @@ export const App: React.FC = () => {
     });
     if (!intent.accepted) return;
     const selfBills = decomposeHalvesToBills(route.fareHalves);
-    setWallet((w) => addBillsToWallet(w, selfBills));
-    const updated = groups.map((g) =>
-      g.id === activeGroup.id
-        ? { ...g, state: 'settled' as const, billCollected: true }
-        : g
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'COLLECT_SELF_FARE', groupId: activeGroup.id, bills: selfBills }
     );
-    setGroups(updated);
-    setTotalTransactions((t) => t + 1);
-    setStagedChange([]);
-    setSelectedGroupId(pickNextGroupAfter(updated, activeGroup.id));
+    if (!reduced.accepted) return;
+    setWallet(reduced.state.wallet);
+    setGroups(reduced.state.groups);
+    setTotalTransactions(reduced.state.totalTransactions);
+    setStagedChange(reduced.state.stagedChange);
+    setSelectedGroupId(pickNextGroupAfter(reduced.state.groups, activeGroup.id));
     soundEngine.playCoin();
     showToast(
       `تمام! دفعت أجرة نفسك (${formatEGP(route.fareHalves)} ج) عشان السواق ميقفشكش 😅`,
@@ -973,16 +982,25 @@ export const App: React.FC = () => {
     });
     if (!intent.accepted) return;
 
-    const nextWallet = activeGroup.billCollected
-      ? wallet
-      : addBillsToWallet(wallet, activeGroup.bills);
-
-    const acceptedUnresolvedTorn =
-      activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected;
+    const waitMs = isRelaxed ? 55000 : 36000;
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'HOLD_FOR_CHANGE', groupId: activeGroup.id, waitMs }
+    );
+    if (!reduced.accepted) return;
+    const acceptedUnresolvedTorn = reduced.effect.acceptedUnresolvedTorn;
 
     if (acceptedUnresolvedTorn) {
-      setTornBillsAcceptedCount((c) => c + 1);
-      setMistakesCount((m) => m + 1);
+      setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
+      setMistakesCount(reduced.state.mistakesCount);
       setPatience((p) => {
         const nextP = Math.max(0, p - 6);
         if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
@@ -1004,24 +1022,11 @@ export const App: React.FC = () => {
       );
     }
 
-    const waitMs = isRelaxed ? 55000 : 36000;
-    const updatedGroups = groups.map((g) =>
-      g.id === activeGroup.id
-        ? {
-            ...g,
-            state: 'waiting_change' as const,
-            billCollected: true,
-            waitRemainingMs: waitMs,
-            waitTotalMs: waitMs,
-            shoutedWaiting: false,
-          }
-        : g
-    );
-
-    setWallet(nextWallet);
+    const updatedGroups = reduced.state.groups;
+    setWallet(reduced.state.wallet);
     setGroups(updatedGroups);
     lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
-    setStagedChange([]);
+    setStagedChange(reduced.state.stagedChange);
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
   }, [
     activeGroup,
@@ -1048,9 +1053,20 @@ export const App: React.FC = () => {
     });
     if (!intent.accepted) return;
 
-    const expected = activeGroup.expectedChangeHalves;
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'SETTLE_TRANSACTION', groupId: activeGroup.id, selectedChangeHalves }
+    );
 
-    if (selectedChangeHalves < expected) {
+    if (!reduced.accepted) {
       setMistakesCount((m) => m + 1);
       setPatience((p) => {
         const nextP = Math.max(0, p - (isRelaxed ? 3 : 5));
@@ -1067,22 +1083,13 @@ export const App: React.FC = () => {
       return;
     }
 
-    let nextWallet = activeGroup.billCollected
-      ? wallet
-      : addBillsToWallet(wallet, activeGroup.bills);
-
-    if (stagedChange.length > 0) {
-      nextWallet = removeBillsFromWallet(nextWallet, stagedChange);
-    }
-
-    const acceptedUnresolvedTorn =
-      activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected;
-    const overpaid = selectedChangeHalves > expected;
+    const acceptedUnresolvedTorn = reduced.effect.acceptedUnresolvedTorn;
+    const overpaid = reduced.effect.overpaid;
 
     if (acceptedUnresolvedTorn) {
       // Immediate dramatic driver mirror catch! No fake green success toast!
-      setTornBillsAcceptedCount((c) => c + 1);
-      setMistakesCount((m) => m + 1);
+      setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
+      setMistakesCount(reduced.state.mistakesCount);
       setPatience((p) => {
         const nextP = Math.max(0, p - 6);
         if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
@@ -1096,7 +1103,7 @@ export const App: React.FC = () => {
         7000
       );
     } else if (overpaid) {
-      setMistakesCount((m) => m + 1);
+      setMistakesCount(reduced.state.mistakesCount);
       soundEngine.playError();
       showToast(
         'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
@@ -1111,17 +1118,12 @@ export const App: React.FC = () => {
       showToast('تمام يا هندسة! أجرة مظبوطة ✅', 'success', 'action', 2200);
     }
 
-    const updatedGroups = groups.map((g) =>
-      g.id === activeGroup.id
-        ? { ...g, state: 'settled' as const, billCollected: true }
-        : g
-    );
-
-    setWallet(nextWallet);
+    const updatedGroups = reduced.state.groups;
+    setWallet(reduced.state.wallet);
     setGroups(updatedGroups);
     lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
-    setTotalTransactions((t) => t + 1);
-    setStagedChange([]);
+    setTotalTransactions(reduced.state.totalTransactions);
+    setStagedChange(reduced.state.stagedChange);
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
   }, [
     activeGroup,
@@ -1144,15 +1146,23 @@ export const App: React.FC = () => {
     });
     if (!intent.accepted) return;
 
-    const updatedGroups = groups.map((g) =>
-      g.id === activeGroup.id
-        ? { ...g, state: 'settled' as const, billCollected: false }
-        : g
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'RETURN_ELDERLY_MONEY', groupId: activeGroup.id }
     );
-
+    if (!reduced.accepted) return;
+    const updatedGroups = reduced.state.groups;
     setGroups(updatedGroups);
-    setTotalTransactions((t) => t + 1);
-    setStagedChange([]);
+    setTotalTransactions(reduced.state.totalTransactions);
+    setStagedChange(reduced.state.stagedChange);
     setPatience((p) => Math.min(100, p + 12));
     setGoodwill((gw) => Math.min(100, gw + 15));
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
@@ -1178,12 +1188,35 @@ export const App: React.FC = () => {
       });
       if (!intent.accepted) return;
 
+      const reduced = reduceTransaction(
+        {
+          groups,
+          wallet,
+          stagedChange,
+          selectedGroupId,
+          totalTransactions,
+          mistakesCount,
+          tornBillsAcceptedCount,
+        },
+        { type: 'STAGE_CHANGE', denom }
+      );
+      if (!reduced.accepted) return;
+
       if (denom <= 2) soundEngine.playCoin();
       else soundEngine.playBill();
 
-      setStagedChange((prev) => [...prev, denom]);
+      setStagedChange(reduced.state.stagedChange);
     },
-    [isPaused, stagedChange, wallet]
+    [
+      groups,
+      isPaused,
+      mistakesCount,
+      selectedGroupId,
+      stagedChange,
+      tornBillsAcceptedCount,
+      totalTransactions,
+      wallet,
+    ]
   );
 
   const replaceStagedChange = useCallback(

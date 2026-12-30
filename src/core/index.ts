@@ -20,3 +20,9 @@ export type {
 } from './state/gameState';
 export { calculateHandoffReward } from './scoring/handoffReward';
 export type { HandoffRewardInput } from './scoring/handoffReward';
+export { reduceTransaction } from './transactions/transactionReducer';
+export type {
+  TransactionAction,
+  TransactionEffect,
+  TransactionReducerResult,
+} from './transactions/transactionReducer';
