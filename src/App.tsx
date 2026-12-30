@@ -982,7 +982,11 @@ export const App: React.FC = () => {
       setSelectedGroupId(groupId);
       readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
       setStagedChange([]);
-      soundEngine.playBill();
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'passenger_selected',
+        presentation: { soundCue: 'bill' },
+      });
     },
     [dispatchGameplayEffect, groups, isPaused, isRelaxed]
   );
@@ -1527,11 +1531,14 @@ export const App: React.FC = () => {
     );
 
     if (!disputed) {
-      showToast(
-        `التعريفة الرسمية: ${formatEGP(route.fareHalves)} جنيه — الخط الساخن 114`,
-        'info',
-        'action'
-      );
+      dispatchGameplayEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'fare_dispute_not_found',
+        presentation: {
+          toastText: `التعريفة الرسمية: ${formatEGP(route.fareHalves)} جنيه — الخط الساخن 114`,
+          toastTone: 'info', toastCategory: 'action',
+        },
+      });
       return;
     }
 
@@ -1583,12 +1590,15 @@ export const App: React.FC = () => {
     }
     const nextPlaying = soundEngine.toggleCassette();
     setCassettePlaying(nextPlaying);
-    showToast(
-      pickRandom(nextPlaying ? CASSETTE_ON_QUOTES : CASSETTE_OFF_QUOTES),
-      'info',
-      'meme'
-    );
-  }, [cassetteBlasting, dispatchGameplayEffect, profile.muted, showToast]);
+    dispatchGameplayEffect({
+      meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+      reason: nextPlaying ? 'cassette_started' : 'cassette_stopped',
+      presentation: {
+        toastText: pickRandom(nextPlaying ? CASSETTE_ON_QUOTES : CASSETTE_OFF_QUOTES),
+        toastTone: 'info',
+      },
+    });
+  }, [cassetteBlasting, dispatchGameplayEffect, profile.muted]);
 
   const handleToggleMute = useCallback(() => {
     setProfile((prev) => {
