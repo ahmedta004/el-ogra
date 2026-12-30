@@ -12,6 +12,7 @@ export type GameCommand =
       chapterId: string;
       routeId: string;
       seed: number;
+      initialGoodwill?: number;
       atMs: number;
     }
   | { type: 'PAUSE_GAME'; atMs: number }
@@ -39,6 +40,21 @@ export type GameCommand =
       groupId: string;
       selectedChangeHalves: number;
       expectedChangeHalves: number;
+      atMs: number;
+    }
+  | {
+      type: 'APPLY_METER_EFFECT';
+      tripId: string;
+      effect: import('../effects/meterEffects').MeterEffect;
+      reason: string;
+      atMs: number;
+    }
+  | {
+      type: 'SET_METERS';
+      tripId: string;
+      patience: number;
+      goodwill: number;
+      reason: string;
       atMs: number;
     }
   | { type: 'RESET_SESSION'; atMs: number };

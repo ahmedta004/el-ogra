@@ -11,6 +11,7 @@ import {
   type GameState,
 } from './state/gameState';
 import { getWalletTotal } from '../engine/money';
+import { applyMeterEffect } from './effects/meterEffects';
 
 export interface DispatchResult {
   accepted: boolean;
@@ -111,6 +112,11 @@ export class GameController {
           this.state.phase === 'handoff'
           ? undefined
           : 'Transaction state requires an active lifecycle.';
+      case 'APPLY_METER_EFFECT':
+      case 'SET_METERS':
+        return command.tripId === this.state.trip?.tripId && this.state.phase !== 'routes'
+          ? undefined
+          : 'Meters require the active trip identity.';
       case 'COLLECT_FARE': {
         const group = this.getTransactionGroup(command.groupId);
         return group && ['passing', 'elderly_free', 'self_unpaid'].includes(group.state)
@@ -206,6 +212,14 @@ export class GameController {
           selectedChangeHalves: command.selectedChangeHalves,
           expectedChangeHalves: command.expectedChangeHalves,
         };
+      case 'APPLY_METER_EFFECT':
+      case 'SET_METERS':
+        return {
+          type: 'METERS_UPDATED',
+          tripId: command.tripId,
+          reason: command.reason,
+          meters: this.applyMeterCommand(command),
+        };
       case 'RESET_SESSION':
         return { type: 'SESSION_RESET', previousPhase: this.state.phase };
     }
@@ -217,6 +231,10 @@ export class GameController {
         return {
           ...this.state,
           phase: 'playing',
+          meters: {
+            patience: 100,
+            goodwill: command.initialGoodwill ?? this.state.meters.goodwill,
+          },
           trip: {
             tripId: command.tripId,
             chapterId: command.chapterId,
@@ -244,6 +262,9 @@ export class GameController {
           ...this.state,
           transaction: command.transaction,
         };
+      case 'APPLY_METER_EFFECT':
+      case 'SET_METERS':
+        return { ...this.state, meters: this.applyMeterCommand(command) };
       case 'STAGE_CHANGE':
         return this.state.transaction
           ? {
@@ -277,6 +298,16 @@ export class GameController {
   private requireTripId(): string {
     if (!this.state.trip) throw new Error('Lifecycle command requires an active trip.');
     return this.state.trip.tripId;
+  }
+
+  private applyMeterCommand(command: Extract<GameCommand, { type: 'APPLY_METER_EFFECT' | 'SET_METERS' }>) {
+    if (command.type === 'SET_METERS') {
+      return {
+        patience: Math.max(0, Math.min(100, command.patience)),
+        goodwill: Math.max(0, Math.min(100, command.goodwill)),
+      };
+    }
+    return applyMeterEffect(this.state.meters, command.effect);
   }
 
   private getTransactionGroup(groupId: string) {

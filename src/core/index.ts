@@ -26,3 +26,5 @@ export type {
   TransactionEffect,
   TransactionReducerResult,
 } from './transactions/transactionReducer';
+export { applyMeterEffect, clampMeter } from './effects/meterEffects';
+export type { GameMeters, MeterEffect } from './effects/meterEffects';

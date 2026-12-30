@@ -1,5 +1,6 @@
 import type { GamePhase } from '../state/gameState';
 import type { TransactionSyncCause } from '../commands/gameCommands';
+import type { GameMeters } from '../effects/meterEffects';
 
 /** Domain events emitted after an accepted lifecycle command. */
 export type GameEvent =
@@ -32,6 +33,12 @@ export type GameEvent =
       groupId: string;
       selectedChangeHalves: number;
       expectedChangeHalves: number;
+    }
+  | {
+      type: 'METERS_UPDATED';
+      tripId: string;
+      reason: string;
+      meters: GameMeters;
     }
   | { type: 'SESSION_RESET'; previousPhase: GamePhase };
 

@@ -192,4 +192,63 @@ describe('GameController lifecycle', () => {
       previousPhase: 'routes',
     });
   });
+
+  it('keeps patience and goodwill in the controller and clamps meter effects', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP',
+      tripId: 'meter-trip',
+      chapterId: 'chapter-01',
+      routeId: 'balad-12-5',
+      seed: 9,
+      initialGoodwill: 35,
+      atMs: 1_000,
+    });
+
+    const drain = controller.dispatch({
+      type: 'APPLY_METER_EFFECT',
+      tripId: 'meter-trip',
+      effect: { type: 'BOTH_DELTA', patience: -120, goodwill: 80 },
+      reason: 'speed_bump',
+      atMs: 2_000,
+    });
+
+    expect(drain.state.meters).toEqual({ patience: 0, goodwill: 100 });
+    expect(drain.events[0]?.event).toMatchObject({
+      type: 'METERS_UPDATED',
+      reason: 'speed_bump',
+    });
+  });
+
+  it('covers a full lifecycle from meter effect to handoff and route exit', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP',
+      tripId: 'full-trip',
+      chapterId: 'chapter-01',
+      routeId: 'balad-12-5',
+      seed: 10,
+      initialGoodwill: 25,
+      atMs: 1_000,
+    });
+    controller.dispatch({
+      type: 'APPLY_METER_EFFECT',
+      tripId: 'full-trip',
+      effect: { type: 'PATIENCE_DELTA', amount: -8 },
+      reason: 'torn_bill',
+      atMs: 2_000,
+    });
+    const handoff = controller.dispatch({
+      type: 'OPEN_HANDOFF',
+      atMs: 3_000,
+      forced: false,
+    });
+    expect(handoff.state.phase).toBe('handoff');
+    expect(handoff.state.meters.patience).toBe(92);
+
+    const exit = controller.dispatch({ type: 'RETURN_TO_ROUTES', atMs: 4_000 });
+    expect(exit.state.phase).toBe('routes');
+    expect(exit.state.transaction).toBeNull();
+    expect(exit.state.meters).toEqual({ patience: 92, goodwill: 25 });
+  });
 });

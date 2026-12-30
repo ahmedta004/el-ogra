@@ -51,6 +51,7 @@ import { calculateHandoffReward } from './core/scoring/handoffReward';
 import { reduceTransaction } from './core/transactions/transactionReducer';
 import type { TransactionSyncCause } from './core/commands/gameCommands';
 import type { TransactionState } from './core/state/gameState';
+import type { GameMeters } from './core/effects/meterEffects';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -76,8 +77,6 @@ export const App: React.FC = () => {
 
   const [startingWalletTotalHalves, setStartingWalletTotalHalves] = useState(212);
 
-  const [patience, setPatience] = useState(100);
-  const [goodwill, setGoodwill] = useState(profile.goodwill);
   const [speedBumpActive, setSpeedBumpActive] = useState(false);
   const [speedBumpsTriggered, setSpeedBumpsTriggered] = useState(0);
   const [droppedCash, setDroppedCash] = useState<DroppedCashState | null>(null);
@@ -105,6 +104,9 @@ export const App: React.FC = () => {
   const [, setCoreRevision] = useState(0);
   const controller = lifecycleControllerRef.current;
   const transaction = controller.getState().transaction;
+  const meters = controller.getState().meters;
+  const patience = meters.patience;
+  const goodwill = meters.goodwill;
   const groups = transaction?.groups ?? [];
   const selectedGroupId = transaction?.selectedGroupId ?? null;
   const wallet = transaction?.wallet ?? createStartingWallet(25);
@@ -153,6 +155,28 @@ export const App: React.FC = () => {
   const setTornBillsAcceptedCount = (value: SetStateAction<number>) => setTransactionField('tornBillsAcceptedCount', value);
   const setMistakesCount = (value: SetStateAction<number>) => setTransactionField('mistakesCount', value);
   const setTotalTransactions = (value: SetStateAction<number>) => setTransactionField('totalTransactions', value, 'fare_collected');
+
+  const setMeters = (value: SetStateAction<GameMeters>) => {
+    const current = lifecycleControllerRef.current.getState();
+    if (!current.trip) return;
+    const next = typeof value === 'function'
+      ? (value as (previous: GameMeters) => GameMeters)(current.meters)
+      : value;
+    lifecycleControllerRef.current.dispatch({
+      type: 'SET_METERS',
+      tripId: current.trip.tripId,
+      patience: next.patience,
+      goodwill: next.goodwill,
+      reason: 'legacy_meter_adapter',
+      atMs: Date.now(),
+    });
+  };
+  const setPatience = (value: SetStateAction<number>) =>
+    setMeters((current) => ({ ...current, patience: typeof value === 'function'
+      ? (value as (previous: number) => number)(current.patience) : value }));
+  const setGoodwill = (value: SetStateAction<number>) =>
+    setMeters((current) => ({ ...current, goodwill: typeof value === 'function'
+      ? (value as (previous: number) => number)(current.goodwill) : value }));
 
   const isRelaxed = profile.paceMode !== 'fast';
   const hasCasio = profile.ownedTools.includes('casio_calculator');
@@ -256,6 +280,7 @@ export const App: React.FC = () => {
         chapterId: 'chapter-01-exam-week',
         routeId: targetRoute.id,
         seed: startedAtMs,
+        initialGoodwill: profile.goodwill,
         atMs: startedAtMs,
       });
       if (!lifecycleResult.accepted) return;
