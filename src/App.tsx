@@ -47,6 +47,7 @@ import { WalletDrawer } from './components/WalletDrawer';
 import { DriverHandoff } from './components/DriverHandoff';
 import { ToastBanner } from './components/ToastBanner';
 import { GameController } from './core/gameController';
+import { calculateHandoffReward } from './core/scoring/handoffReward';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -403,19 +404,16 @@ export const App: React.FC = () => {
   ]);
 
   const computeRewardForHandoff = useCallback(
-    (effectivePatience: number) => {
-      // The player may still open the handoff screen early, but an untouched
-      // trip cannot be scored as a perfect run or grant a free reward.
-      if (totalTransactions === 0) return 0;
-      if (effectivePatience <= 0) return 5;
-      if (handoff.diffHalves === 0 && handoff.tornBillsAcceptedCount === 0) {
-        return route.baseRewardEgp + (mistakesCount === 0 ? 15 : 5);
-      }
-      if (Math.abs(handoff.diffHalves) <= route.fareHalves) {
-        return Math.max(10, Math.floor(route.baseRewardEgp * 0.5));
-      }
-      return 8;
-    },
+    (effectivePatience: number) =>
+      calculateHandoffReward({
+        effectivePatience,
+        totalTransactions,
+        diffHalves: handoff.diffHalves,
+        tornBillsAcceptedCount: handoff.tornBillsAcceptedCount,
+        mistakesCount,
+        baseRewardEgp: route.baseRewardEgp,
+        fareHalves: route.fareHalves,
+      }),
     [
       handoff.diffHalves,
       handoff.tornBillsAcceptedCount,

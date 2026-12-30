@@ -17,3 +17,5 @@ export type {
   GameState,
   RejectedCommand,
 } from './state/gameState';
+export { calculateHandoffReward } from './scoring/handoffReward';
+export type { HandoffRewardInput } from './scoring/handoffReward';
