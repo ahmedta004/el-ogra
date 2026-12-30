@@ -847,6 +847,12 @@ export const App: React.FC = () => {
   // Pay Sami's own seat #3 (OGRA-001!)
   const handlePaySelfFare = useCallback(() => {
     if (!activeGroup || !activeGroup.isSelfSeat) return;
+    const intent = lifecycleControllerRef.current.dispatch({
+      type: 'COLLECT_FARE',
+      groupId: activeGroup.id,
+      atMs: Date.now(),
+    });
+    if (!intent.accepted) return;
     const selfBills = decomposeHalvesToBills(route.fareHalves);
     setWallet((w) => addBillsToWallet(w, selfBills));
     const updated = groups.map((g) =>
@@ -959,6 +965,13 @@ export const App: React.FC = () => {
 
   const handleHoldForChange = useCallback(() => {
     if (!activeGroup || activeGroup.state !== 'passing') return;
+    const intent = lifecycleControllerRef.current.dispatch({
+      type: 'HOLD_FOR_CHANGE',
+      groupId: activeGroup.id,
+      expectedChangeHalves: activeGroup.expectedChangeHalves,
+      atMs: Date.now(),
+    });
+    if (!intent.accepted) return;
 
     const nextWallet = activeGroup.billCollected
       ? wallet
@@ -1007,6 +1020,7 @@ export const App: React.FC = () => {
 
     setWallet(nextWallet);
     setGroups(updatedGroups);
+    lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
     setStagedChange([]);
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
   }, [
@@ -1024,6 +1038,15 @@ export const App: React.FC = () => {
     if (activeGroup.state !== 'passing' && activeGroup.state !== 'waiting_change') {
       return;
     }
+
+    const intent = lifecycleControllerRef.current.dispatch({
+      type: 'SETTLE_TRANSACTION',
+      groupId: activeGroup.id,
+      selectedChangeHalves,
+      expectedChangeHalves: activeGroup.expectedChangeHalves,
+      atMs: Date.now(),
+    });
+    if (!intent.accepted) return;
 
     const expected = activeGroup.expectedChangeHalves;
 
@@ -1096,6 +1119,7 @@ export const App: React.FC = () => {
 
     setWallet(nextWallet);
     setGroups(updatedGroups);
+    lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
     setTotalTransactions((t) => t + 1);
     setStagedChange([]);
     setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
@@ -1113,6 +1137,12 @@ export const App: React.FC = () => {
 
   const handleReturnElderlyMoney = useCallback(() => {
     if (!activeGroup || activeGroup.state !== 'elderly_free') return;
+    const intent = lifecycleControllerRef.current.dispatch({
+      type: 'COLLECT_FARE',
+      groupId: activeGroup.id,
+      atMs: Date.now(),
+    });
+    if (!intent.accepted) return;
 
     const updatedGroups = groups.map((g) =>
       g.id === activeGroup.id
@@ -1141,12 +1171,40 @@ export const App: React.FC = () => {
       const usedCount = stagedChange.filter((d) => d === denom).length;
       if ((wallet[denom] ?? 0) - usedCount <= 0) return;
 
+      const intent = lifecycleControllerRef.current.dispatch({
+        type: 'STAGE_CHANGE',
+        denom,
+        atMs: Date.now(),
+      });
+      if (!intent.accepted) return;
+
       if (denom <= 2) soundEngine.playCoin();
       else soundEngine.playBill();
 
       setStagedChange((prev) => [...prev, denom]);
     },
     [isPaused, stagedChange, wallet]
+  );
+
+  const replaceStagedChange = useCallback(
+    (nextStagedChange: DenomHalves[]) => {
+      const clearIntent = lifecycleControllerRef.current.dispatch({
+        type: 'CLEAR_STAGED_CHANGE',
+        atMs: Date.now(),
+      });
+      if (!clearIntent.accepted) return;
+
+      for (const denom of nextStagedChange) {
+        const stageIntent = lifecycleControllerRef.current.dispatch({
+          type: 'STAGE_CHANGE',
+          denom,
+          atMs: Date.now(),
+        });
+        if (!stageIntent.accepted) return;
+      }
+      setStagedChange(nextStagedChange);
+    },
+    []
   );
 
   // OGRA-032: Free Peer Change Call ("حد معاه فكة؟") powered by Goodwill!
@@ -1513,7 +1571,7 @@ export const App: React.FC = () => {
               onApplyNotebookSuggestion={() => {
                 if (!notebookSuggestedBills) return;
                 soundEngine.playCoin();
-                setStagedChange(notebookSuggestedBills);
+                replaceStagedChange(notebookSuggestedBills);
               }}
               onAutoPickNext={handleAutoPickNext}
               onOpenHandoff={() => openHandoffScreen()}
@@ -1531,9 +1589,9 @@ export const App: React.FC = () => {
               tornBillsAcceptedCount={tornBillsAcceptedCount}
               onAddChangeDenom={handleAddChangeDenom}
               onRemoveStagedIndex={(idx) =>
-                setStagedChange((prev) => prev.filter((_, i) => i !== idx))
+                replaceStagedChange(stagedChange.filter((_, i) => i !== idx))
               }
-              onClearStaged={() => setStagedChange([])}
+              onClearStaged={() => replaceStagedChange([])}
               onPeerChangeCall={handlePeerChangeCall}
               onDriverBreakBill={handleDriverBreakBill}
             />

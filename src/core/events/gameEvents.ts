@@ -23,6 +23,16 @@ export type GameEvent =
       stagedChangeHalves: number;
       totalTransactions: number;
     }
+  | { type: 'FARE_COLLECT_REQUESTED'; groupId: string }
+  | { type: 'CHANGE_STAGED'; denom: number; stagedChangeHalves: number }
+  | { type: 'CHANGE_CLEARED' }
+  | { type: 'FARE_HELD_FOR_CHANGE'; groupId: string; expectedChangeHalves: number }
+  | {
+      type: 'FARE_SETTLE_REQUESTED';
+      groupId: string;
+      selectedChangeHalves: number;
+      expectedChangeHalves: number;
+    }
   | { type: 'SESSION_RESET'; previousPhase: GamePhase };
 
 export interface EventEnvelope {

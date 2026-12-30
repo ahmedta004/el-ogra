@@ -25,6 +25,22 @@ export type GameCommand =
       cause: TransactionSyncCause;
       atMs: number;
     }
+  | { type: 'COLLECT_FARE'; groupId: string; atMs: number }
+  | { type: 'STAGE_CHANGE'; denom: import('../../types/game').DenomHalves; atMs: number }
+  | { type: 'CLEAR_STAGED_CHANGE'; atMs: number }
+  | {
+      type: 'HOLD_FOR_CHANGE';
+      groupId: string;
+      expectedChangeHalves: number;
+      atMs: number;
+    }
+  | {
+      type: 'SETTLE_TRANSACTION';
+      groupId: string;
+      selectedChangeHalves: number;
+      expectedChangeHalves: number;
+      atMs: number;
+    }
   | { type: 'RESET_SESSION'; atMs: number };
 
 export type TransactionSyncCause =

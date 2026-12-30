@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GameController } from './gameController';
+import type { SeatGroup } from '../types/game';
 
 const startTrip = (controller: GameController, atMs = 1_000) =>
   controller.dispatch({
@@ -129,6 +130,45 @@ describe('GameController lifecycle', () => {
     unsubscribe();
     controller.dispatch({ type: 'PAUSE_GAME', atMs: 2_000 });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('validates fare intents against the latest transaction snapshot', () => {
+    const controller = new GameController();
+    startTrip(controller);
+    const group = { id: 'group-1', state: 'passing' } as SeatGroup;
+    controller.dispatch({
+      type: 'SYNC_TRANSACTION_STATE',
+      cause: 'trip_initialized',
+      atMs: 1_100,
+      transaction: {
+        groups: [group],
+        wallet: { 1: 1, 2: 1, 10: 0, 20: 0, 40: 0, 100: 0, 200: 0, 400: 0 },
+        stagedChange: [],
+        selectedGroupId: 'group-1',
+        totalTransactions: 0,
+        mistakesCount: 0,
+        tornBillsAcceptedCount: 0,
+      },
+    });
+
+    const stage = controller.dispatch({ type: 'STAGE_CHANGE', denom: 1, atMs: 1_200 });
+    expect(stage.accepted).toBe(true);
+    expect(stage.state.transaction?.stagedChange).toEqual([1]);
+    expect(stage.events[0]?.event.type).toBe('CHANGE_STAGED');
+
+    const settle = controller.dispatch({
+      type: 'SETTLE_TRANSACTION',
+      groupId: 'group-1',
+      selectedChangeHalves: 1,
+      expectedChangeHalves: 1,
+      atMs: 1_300,
+    });
+    expect(settle.accepted).toBe(true);
+    expect(settle.events[0]?.event.type).toBe('FARE_SETTLE_REQUESTED');
+
+    const unavailable = controller.dispatch({ type: 'STAGE_CHANGE', denom: 1, atMs: 1_400 });
+    expect(unavailable.accepted).toBe(false);
+    expect(unavailable.reason).toContain('unavailable');
   });
 
   it('clears the session when returning to routes or resetting', () => {

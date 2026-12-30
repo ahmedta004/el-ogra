@@ -111,6 +111,34 @@ export class GameController {
           this.state.phase === 'handoff'
           ? undefined
           : 'Transaction state requires an active lifecycle.';
+      case 'COLLECT_FARE': {
+        const group = this.getTransactionGroup(command.groupId);
+        return group && ['passing', 'elderly_free', 'self_unpaid'].includes(group.state)
+          ? undefined
+          : 'The passenger is not ready to collect fare.';
+      }
+      case 'STAGE_CHANGE': {
+        const transaction = this.state.transaction;
+        if (!transaction) return 'Transaction state is unavailable.';
+        const used = transaction.stagedChange.filter((d) => d === command.denom).length;
+        return (transaction.wallet[command.denom] ?? 0) > used
+          ? undefined
+          : 'The requested denomination is unavailable.';
+      }
+      case 'CLEAR_STAGED_CHANGE':
+        return this.state.transaction ? undefined : 'Transaction state is unavailable.';
+      case 'HOLD_FOR_CHANGE': {
+        const group = this.getTransactionGroup(command.groupId);
+        return group?.state === 'passing'
+          ? undefined
+          : 'Only a passing passenger can be held for change.';
+      }
+      case 'SETTLE_TRANSACTION': {
+        const group = this.getTransactionGroup(command.groupId);
+        return group && ['passing', 'waiting_change'].includes(group.state)
+          ? undefined
+          : 'The passenger cannot be settled in the current state.';
+      }
       case 'RESET_SESSION':
         return undefined;
     }
@@ -152,6 +180,32 @@ export class GameController {
           ),
           totalTransactions: command.transaction.totalTransactions,
         };
+      case 'COLLECT_FARE':
+        return { type: 'FARE_COLLECT_REQUESTED', groupId: command.groupId };
+      case 'STAGE_CHANGE':
+        return {
+          type: 'CHANGE_STAGED',
+          denom: command.denom,
+          stagedChangeHalves: (this.state.transaction?.stagedChange ?? []).reduce(
+            (sum, denom) => sum + denom,
+            0
+          ) + command.denom,
+        };
+      case 'CLEAR_STAGED_CHANGE':
+        return { type: 'CHANGE_CLEARED' };
+      case 'HOLD_FOR_CHANGE':
+        return {
+          type: 'FARE_HELD_FOR_CHANGE',
+          groupId: command.groupId,
+          expectedChangeHalves: command.expectedChangeHalves,
+        };
+      case 'SETTLE_TRANSACTION':
+        return {
+          type: 'FARE_SETTLE_REQUESTED',
+          groupId: command.groupId,
+          selectedChangeHalves: command.selectedChangeHalves,
+          expectedChangeHalves: command.expectedChangeHalves,
+        };
       case 'RESET_SESSION':
         return { type: 'SESSION_RESET', previousPhase: this.state.phase };
     }
@@ -190,6 +244,27 @@ export class GameController {
           ...this.state,
           transaction: command.transaction,
         };
+      case 'STAGE_CHANGE':
+        return this.state.transaction
+          ? {
+              ...this.state,
+              transaction: {
+                ...this.state.transaction,
+                stagedChange: [...this.state.transaction.stagedChange, command.denom],
+              },
+            }
+          : this.state;
+      case 'CLEAR_STAGED_CHANGE':
+        return this.state.transaction
+          ? {
+              ...this.state,
+              transaction: { ...this.state.transaction, stagedChange: [] },
+            }
+          : this.state;
+      case 'COLLECT_FARE':
+      case 'HOLD_FOR_CHANGE':
+      case 'SETTLE_TRANSACTION':
+        return this.state;
       case 'RESET_SESSION':
         return createInitialGameState();
     }
@@ -202,5 +277,9 @@ export class GameController {
   private requireTripId(): string {
     if (!this.state.trip) throw new Error('Lifecycle command requires an active trip.');
     return this.state.trip.tripId;
+  }
+
+  private getTransactionGroup(groupId: string) {
+    return this.state.transaction?.groups.find((group) => group.id === groupId);
   }
 }
