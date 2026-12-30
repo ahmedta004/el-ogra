@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { GameController } from './gameController';
+
+describe('full gameplay effect integration', () => {
+  it('runs obstacle, recovery reward, torn-bill penalty, and handoff in order', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP', tripId: 'scenario-trip', chapterId: 'chapter-01',
+      routeId: 'balad-12-5', seed: 100, initialGoodwill: 25, atMs: 1,
+    });
+
+    const apply = (effect: Parameters<GameController['dispatch']>[0] & { type: 'APPLY_GAMEPLAY_EFFECT' }) =>
+      controller.dispatch(effect);
+
+    apply({
+      type: 'APPLY_GAMEPLAY_EFFECT', tripId: 'scenario-trip', atMs: 2,
+      effect: {
+        meter: { type: 'PATIENCE_DELTA', amount: -6 }, reason: 'torn_bill',
+        presentation: { toastText: 'ورقة مقطوعة', toastTone: 'danger', soundCue: 'angry_driver' },
+      },
+    });
+    apply({
+      type: 'APPLY_GAMEPLAY_EFFECT', tripId: 'scenario-trip', atMs: 3,
+      effect: {
+        meter: { type: 'BOTH_DELTA', patience: 12, goodwill: 15 }, reason: 'elderly_reward',
+        presentation: { toastText: 'الجدعنة كسبت', toastTone: 'goodwill', soundCue: 'success' },
+      },
+    });
+    const handoff = controller.dispatch({ type: 'OPEN_HANDOFF', atMs: 4, forced: false });
+
+    expect(handoff.state.meters).toEqual({ patience: 100, goodwill: 40 });
+    expect(handoff.state.eventLog.map((entry) => entry.event.type)).toEqual([
+      'TRIP_STARTED', 'GAMEPLAY_EFFECT_APPLIED', 'GAMEPLAY_EFFECT_APPLIED', 'HANDOFF_OPENED',
+    ]);
+    const presentationEvent = handoff.state.eventLog[1]?.event;
+    expect(presentationEvent).toMatchObject({
+      type: 'GAMEPLAY_EFFECT_APPLIED',
+      effect: { reason: 'torn_bill', presentation: { soundCue: 'angry_driver' } },
+    });
+  });
+
+  it('rejects a stale effect so a previous trip cannot change the current one', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP', tripId: 'current-trip', chapterId: 'chapter-01',
+      routeId: 'balad-12-5', seed: 101, initialGoodwill: 25, atMs: 1,
+    });
+    const stale = controller.dispatch({
+      type: 'APPLY_GAMEPLAY_EFFECT', tripId: 'old-trip', atMs: 2,
+      effect: { meter: { type: 'PATIENCE_DELTA', amount: -50 }, reason: 'stale' },
+    });
+    expect(stale.accepted).toBe(false);
+    expect(controller.getState().meters.patience).toBe(100);
+  });
+});
