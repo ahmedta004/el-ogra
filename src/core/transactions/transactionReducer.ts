@@ -1,5 +1,6 @@
 import {
   addBillsToWallet,
+  breakBillInWallet,
   removeBillsFromWallet,
 } from '../../engine/money';
 import type { DenomHalves, SeatGroup, Wallet } from '../../types/game';
@@ -15,12 +16,14 @@ export type TransactionAction =
       selectedChangeHalves: number;
     }
   | { type: 'COLLECT_SELF_FARE'; groupId: string; bills: DenomHalves[] }
-  | { type: 'RETURN_ELDERLY_MONEY'; groupId: string };
+  | { type: 'RETURN_ELDERLY_MONEY'; groupId: string }
+  | { type: 'BREAK_BILL'; includeHalfCoins: boolean };
 
 export interface TransactionEffect {
-  type: 'none' | 'staged' | 'held' | 'settled' | 'self_collected' | 'elderly_returned' | 'insufficient_change';
+  type: 'none' | 'staged' | 'held' | 'settled' | 'self_collected' | 'elderly_returned' | 'insufficient_change' | 'wallet_updated';
   acceptedUnresolvedTorn: boolean;
   overpaid: boolean;
+  brokenDenom?: DenomHalves;
 }
 
 export interface TransactionReducerResult {
@@ -165,6 +168,16 @@ export const reduceTransaction = (
           })),
         },
         { ...noEffect(), type: 'elderly_returned' }
+      );
+    }
+    case 'BREAK_BILL': {
+      const broken = breakBillInWallet(state.wallet, action.includeHalfCoins);
+      if (!broken) {
+        return result(state, noEffect(), false, 'No breakable bill is available.');
+      }
+      return result(
+        { ...state, wallet: broken.wallet, stagedChange: [] },
+        { ...noEffect(), type: 'wallet_updated', brokenDenom: broken.brokenDenom }
       );
     }
   }

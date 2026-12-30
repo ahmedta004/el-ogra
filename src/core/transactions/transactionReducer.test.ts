@@ -146,4 +146,17 @@ describe('transactionReducer characterization', () => {
     expect(elderly.state.wallet).toEqual(wallet());
     expect(elderly.state.groups[0]).toMatchObject({ state: 'settled', billCollected: false });
   });
+
+  it('uses the existing bill-break rules without changing wallet totals', () => {
+    const reduced = reduceTransaction(
+      state({ wallet: wallet({ 20: 1 }) }),
+      { type: 'BREAK_BILL', includeHalfCoins: true }
+    );
+    expect(reduced.accepted).toBe(true);
+    expect(reduced.effect.brokenDenom).toBe(20);
+    expect(reduced.state.wallet[20]).toBe(0);
+    expect(reduced.state.wallet[10]).toBe(1);
+    expect(reduced.state.wallet[2]).toBe(8);
+    expect(reduced.state.wallet[1]).toBe(6);
+  });
 });

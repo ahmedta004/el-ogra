@@ -20,7 +20,6 @@ import {
 } from './data/quotes';
 import {
   addBillsToWallet,
-  breakBillInWallet,
   calculateDriverHandoff,
   calculateExpectedChange,
   canMakeExactChange,
@@ -1243,8 +1242,19 @@ export const App: React.FC = () => {
   // OGRA-032: Free Peer Change Call ("حد معاه فكة؟") powered by Goodwill!
   const handlePeerChangeCall = useCallback(() => {
     if (peerCallCooldownSec > 0 || isPaused) return;
-    const result = breakBillInWallet(wallet, route.hasHalfPound);
-    if (!result) {
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
+    );
+    if (!reduced.accepted) {
       soundEngine.playError();
       showToast('مفيش ورق كبير يتفك في الدرج دلوقتي!', 'warning', 'action');
       return;
@@ -1254,8 +1264,8 @@ export const App: React.FC = () => {
       goodwill >= 40 ? 1.0 : Math.min(0.95, 0.55 + goodwill * 0.01);
 
     if (Math.random() <= successChance) {
-      setWallet(result.wallet);
-      setStagedChange([]);
+      setWallet(reduced.state.wallet);
+      setStagedChange(reduced.state.stagedChange);
       setPeerCallCooldownSec(18);
       soundEngine.playCoin();
       showToast(pickRandom(PEER_BREAK_SUCCESS_QUOTES), 'goodwill', 'meme');
@@ -1264,20 +1274,44 @@ export const App: React.FC = () => {
       soundEngine.playError();
       showToast(pickRandom(PEER_BREAK_AWKWARD_QUOTES), 'warning', 'meme');
     }
-  }, [goodwill, isPaused, peerCallCooldownSec, route.hasHalfPound, showToast, wallet]);
+  }, [
+    goodwill,
+    groups,
+    isPaused,
+    mistakesCount,
+    peerCallCooldownSec,
+    route.hasHalfPound,
+    selectedGroupId,
+    showToast,
+    stagedChange,
+    tornBillsAcceptedCount,
+    totalTransactions,
+    wallet,
+  ]);
 
   // Driver / Neighboring Microbus Break (-8% patience)
   const handleDriverBreakBill = useCallback(() => {
     if (isPaused) return;
-    const result = breakBillInWallet(wallet, route.hasHalfPound);
-    if (!result) {
+    const reduced = reduceTransaction(
+      {
+        groups,
+        wallet,
+        stagedChange,
+        selectedGroupId,
+        totalTransactions,
+        mistakesCount,
+        tornBillsAcceptedCount,
+      },
+      { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
+    );
+    if (!reduced.accepted) {
       soundEngine.playError();
       showToast('مفيش ورق يتفك في الدرج دلوقتي!', 'warning', 'action');
       return;
     }
 
-    setWallet(result.wallet);
-    setStagedChange([]);
+    setWallet(reduced.state.wallet);
+    setStagedChange(reduced.state.stagedChange);
     setPatience((p) => {
       const nextP = Math.max(0, p - 8);
       if (nextP <= 0) window.setTimeout(() => openHandoffScreen(0), 60);
@@ -1290,7 +1324,19 @@ export const App: React.FC = () => {
       'info',
       'meme'
     );
-  }, [isPaused, openHandoffScreen, route.hasHalfPound, showToast, wallet]);
+  }, [
+    groups,
+    isPaused,
+    mistakesCount,
+    openHandoffScreen,
+    route.hasHalfPound,
+    selectedGroupId,
+    showToast,
+    stagedChange,
+    tornBillsAcceptedCount,
+    totalTransactions,
+    wallet,
+  ]);
 
   const handleResolveDispute = useCallback(() => {
     const disputed = groups.find(
