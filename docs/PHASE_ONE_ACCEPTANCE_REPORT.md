@@ -49,3 +49,10 @@ npm run test:browser-smoke
 ## Decision
 
 Phase One is accepted for architectural continuation. The remaining items are documented scope or environment limitations. Seeded simulation and full browser E2E are required before a production gameplay release.
+
+## Follow-up
+
+This report records the original Phase One baseline. See
+[SPRINT_1_5_ACCEPTANCE.md](SPRINT_1_5_ACCEPTANCE.md) for the subsequent reducer,
+browser and lifecycle verification. The former transaction adapter suite is now
+`transactionCommands.integration.test.ts`.

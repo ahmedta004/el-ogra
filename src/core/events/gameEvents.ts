@@ -1,5 +1,5 @@
 import type { GamePhase } from '../state/gameState';
-import type { TransactionSyncCause } from '../commands/gameCommands';
+import type { TransactionUpdateCause } from '../commands/gameCommands';
 import type { GameMeters } from '../effects/meterEffects';
 import type { GameplayEffect } from '../effects/gameplayEffects';
 
@@ -18,19 +18,22 @@ export type GameEvent =
   | { type: 'HANDOFF_OPENED'; tripId: string; forced: boolean }
   | { type: 'RETURNED_TO_ROUTES'; tripId: string | null }
   | {
-      type: 'TRANSACTION_STATE_SYNCED';
-      cause: TransactionSyncCause;
+      type: 'TRANSACTION_UPDATED';
+      cause: TransactionUpdateCause;
       groupCount: number;
       walletTotalHalves: number;
       stagedChangeHalves: number;
       totalTransactions: number;
     }
-  | { type: 'FARE_COLLECT_REQUESTED'; groupId: string }
+  | { type: 'FARE_COLLECTED'; groupId: string }
+  | { type: 'BILL_BROKEN'; denom: number }
+  | { type: 'CHANGE_REPLACED'; stagedChangeHalves: number }
+  | { type: 'FARE_SETTLEMENT_REJECTED'; groupId: string; reason: string }
   | { type: 'CHANGE_STAGED'; denom: number; stagedChangeHalves: number }
   | { type: 'CHANGE_CLEARED' }
   | { type: 'FARE_HELD_FOR_CHANGE'; groupId: string; expectedChangeHalves: number }
   | {
-      type: 'FARE_SETTLE_REQUESTED';
+      type: 'FARE_SETTLED';
       groupId: string;
       selectedChangeHalves: number;
       expectedChangeHalves: number;

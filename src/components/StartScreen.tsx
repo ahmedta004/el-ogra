@@ -156,6 +156,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               return (
                 <button
                   key={route.id}
+                  data-testid={`route-${route.id}`}
                   type="button"
                   onClick={() => onSelectRoute(route.id)}
                   className={`route-tile ${completed ? 'is-completed' : ''}`}

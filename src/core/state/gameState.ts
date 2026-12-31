@@ -3,10 +3,10 @@ import type { EventEnvelope } from '../events/gameEvents';
 import type { DenomHalves, SeatGroup, Wallet } from '../../types/game';
 import type { GameMeters } from '../effects/meterEffects';
 
-export const CORE_STATE_VERSION = 1 as const;
+export const CORE_STATE_VERSION = 2 as const;
 export const MAX_EVENT_LOG_LENGTH = 100;
 
-/** Lifecycle phase owned by the new core. UI-specific overlays remain in App. */
+/** Authoritative lifecycle phase. Kiosk and other presentation overlays remain in the UI. */
 export type GamePhase = 'routes' | 'playing' | 'paused' | 'handoff';
 
 export interface CoreTripState {
@@ -23,7 +23,7 @@ export interface RejectedCommand {
   atMs: number;
 }
 
-/** Transaction snapshot mirrored from the legacy UI during the migration. */
+/** Authoritative fare, passenger, wallet and transaction accounting state. */
 export interface TransactionState {
   groups: SeatGroup[];
   wallet: Wallet;

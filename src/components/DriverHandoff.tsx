@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Store,
 } from 'lucide-react';
+import { TimerScope } from '../core/timing/timerScope';
 import { formatEGP } from '../engine/money';
 import {
   getFinalRank,
@@ -52,6 +53,12 @@ export const DriverHandoff: React.FC<DriverHandoffProps> = ({
   onBackToRoutes,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copyTimers] = useState(() => new TimerScope());
+  const copyRequest = useRef(0);
+  useEffect(() => () => {
+    copyRequest.current += 1;
+    copyTimers.clear();
+  }, [copyTimers]);
 
   const accuracyPct =
     totalTransactions > 0
@@ -94,20 +101,23 @@ export const DriverHandoff: React.FC<DriverHandoffProps> = ({
   ].join('\n');
 
   async function handleCopy() {
+    const request = ++copyRequest.current;
+    let success = false;
     try {
       await navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      success = true;
     } catch {
+      if (request !== copyRequest.current) return;
       const ta = document.createElement('textarea');
       ta.value = shareText;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      try { success = document.execCommand('copy'); } finally { ta.remove(); }
     }
+    if (!success || request !== copyRequest.current) return;
+    copyTimers.clear();
+    setCopied(true);
+    copyTimers.after(2200, () => setCopied(false));
   }
 
   let verdictTitle = 'الله ينور يا أمين صندوق الموقف! 🎉';

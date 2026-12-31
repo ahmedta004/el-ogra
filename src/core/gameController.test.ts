@@ -89,13 +89,12 @@ describe('GameController lifecycle', () => {
     expect(returnToTrip.state.trip?.tripId).toBe('trip-test-001');
   });
 
-  it('stores a transaction snapshot and emits a summarized fare event', () => {
+  it('initializes a transaction and emits its summary', () => {
     const controller = new GameController();
     startTrip(controller);
 
     const result = controller.dispatch({
-      type: 'SYNC_TRANSACTION_STATE',
-      cause: 'fare_collected',
+      type: 'INITIALIZE_TRANSACTION',
       atMs: 1_500,
       transaction: {
         groups: [],
@@ -111,8 +110,7 @@ describe('GameController lifecycle', () => {
     expect(result.accepted).toBe(true);
     expect(result.state.transaction?.totalTransactions).toBe(1);
     expect(result.events[0]?.event).toMatchObject({
-      type: 'TRANSACTION_STATE_SYNCED',
-      cause: 'fare_collected',
+      type: 'TRANSACTION_UPDATED',
       walletTotalHalves: 4,
       stagedChangeHalves: 3,
     });
@@ -135,10 +133,9 @@ describe('GameController lifecycle', () => {
   it('validates fare intents against the latest transaction snapshot', () => {
     const controller = new GameController();
     startTrip(controller);
-    const group = { id: 'group-1', state: 'passing' } as SeatGroup;
+    const group = { id: 'group-1', state: 'passing', bills: [10], billCollected: false, expectedChangeHalves: 1 } as SeatGroup;
     controller.dispatch({
-      type: 'SYNC_TRANSACTION_STATE',
-      cause: 'trip_initialized',
+      type: 'INITIALIZE_TRANSACTION',
       atMs: 1_100,
       transaction: {
         groups: [group],
@@ -159,13 +156,12 @@ describe('GameController lifecycle', () => {
     const settle = controller.dispatch({
       type: 'SETTLE_TRANSACTION',
       groupId: 'group-1',
-      selectedChangeHalves: 1,
-      expectedChangeHalves: 1,
       atMs: 1_300,
     });
     expect(settle.accepted).toBe(true);
-    expect(settle.events[0]?.event.type).toBe('FARE_SETTLE_REQUESTED');
+    expect(settle.events[0]?.event.type).toBe('FARE_SETTLED');
 
+    expect(settle.state.transaction?.groups[0]?.state).toBe('settled');
     const unavailable = controller.dispatch({ type: 'STAGE_CHANGE', denom: 1, atMs: 1_400 });
     expect(unavailable.accepted).toBe(false);
     expect(unavailable.reason).toContain('unavailable');
@@ -292,5 +288,34 @@ describe('GameController lifecycle', () => {
       type: 'GAMEPLAY_EFFECT_APPLIED',
       effect: { reason: 'elderly_free_ride_returned' },
     });
+  });
+});
+
+describe('terminal and rejected command state', () => {
+  it('notifies state subscribers about rejection without emitting a domain event', () => {
+    const controller = new GameController();
+    const stateListener = vi.fn(), eventListener = vi.fn();
+    const off = controller.subscribeState(stateListener);
+    controller.subscribe(eventListener);
+    controller.dispatch({ type: 'PAUSE_GAME', atMs: 1 });
+    expect(stateListener).toHaveBeenCalledTimes(1);
+    expect(eventListener).not.toHaveBeenCalled();
+    off();
+    startTrip(controller);
+    expect(stateListener).toHaveBeenCalledTimes(1);
+    expect(eventListener).toHaveBeenCalledTimes(1);
+  });
+
+  it('cannot revive a zero-patience trip through a late reward or handback', () => {
+    const c = new GameController();
+    startTrip(c);
+    c.dispatch({ type: 'APPLY_METER_EFFECT', tripId: 'trip-test-001', atMs: 2,
+      effect: { type: 'PATIENCE_DELTA', amount: -100 }, reason: 'timeout' });
+    const reward = c.dispatch({ type: 'APPLY_GAMEPLAY_EFFECT', tripId: 'trip-test-001', atMs: 3,
+      effect: { meter: { type: 'PATIENCE_DELTA', amount: 10 }, reason: 'late' } });
+    expect(reward.accepted).toBe(false);
+    c.dispatch({ type: 'OPEN_HANDOFF', atMs: 4, forced: true });
+    expect(c.dispatch({ type: 'RETURN_TO_TRIP', atMs: 5 }).accepted).toBe(false);
+    expect(c.getState().meters.patience).toBe(0);
   });
 });

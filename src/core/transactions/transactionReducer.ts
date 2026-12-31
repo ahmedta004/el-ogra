@@ -9,6 +9,7 @@ import type { TransactionState } from '../state/gameState';
 export type TransactionAction =
   | { type: 'STAGE_CHANGE'; denom: DenomHalves }
   | { type: 'CLEAR_STAGED_CHANGE' }
+  | { type: 'REPLACE_STAGED_CHANGE'; denoms: DenomHalves[] }
   | { type: 'HOLD_FOR_CHANGE'; groupId: string; waitMs: number }
   | {
       type: 'SETTLE_TRANSACTION';
@@ -70,6 +71,14 @@ export const reduceTransaction = (
         { ...noEffect(), type: 'staged' }
       );
     }
+    case 'REPLACE_STAGED_CHANGE': {
+      const available = { ...state.wallet };
+      for (const denom of action.denoms) {
+        if (!(available[denom] > 0)) return result(state, noEffect(), false, 'The requested denomination is unavailable.');
+        available[denom] -= 1;
+      }
+      return result({ ...state, stagedChange: [...action.denoms] }, { ...noEffect(), type: 'staged' });
+    }
     case 'CLEAR_STAGED_CHANGE':
       return result({ ...state, stagedChange: [] }, noEffect());
     case 'HOLD_FOR_CHANGE': {
@@ -103,6 +112,15 @@ export const reduceTransaction = (
       const group = findGroup(state, action.groupId);
       if (!group || (group.state !== 'passing' && group.state !== 'waiting_change')) {
         return result(state, noEffect(), false, 'The passenger cannot be settled in the current state.');
+      }
+      const actualChange = state.stagedChange.reduce((sum, denom) => sum + denom, 0);
+      const available = { ...state.wallet };
+      for (const denom of state.stagedChange) {
+        if (!(available[denom] > 0)) return result(state, noEffect(), false, 'The staged change is unavailable.');
+        available[denom] -= 1;
+      }
+      if (action.selectedChangeHalves !== actualChange) {
+        return result(state, noEffect(), false, 'The selected change must match the staged denominations.');
       }
       if (action.selectedChangeHalves < group.expectedChangeHalves) {
         return result(

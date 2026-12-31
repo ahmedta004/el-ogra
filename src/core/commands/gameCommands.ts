@@ -5,7 +5,22 @@
  * core deterministic and makes replay/unit tests independent from wall clock
  * time.
  */
+import type { TransactionState } from '../state/gameState';
+import type { DenomHalves } from '../../types/game';
+
+export type TransactionPatch = Partial<Pick<TransactionState, 'groups' | 'wallet' | 'selectedGroupId' | 'stagedChange'>>;
+
+export type TransactionCommand =
+  | { type: 'COLLECT_FARE'; groupId: string; atMs: number }
+  | { type: 'STAGE_CHANGE'; denom: DenomHalves; atMs: number }
+  | { type: 'CLEAR_STAGED_CHANGE'; atMs: number }
+  | { type: 'REPLACE_STAGED_CHANGE'; denoms: DenomHalves[]; atMs: number }
+  | { type: 'HOLD_FOR_CHANGE'; groupId: string; waitMs: number; atMs: number }
+  | { type: 'SETTLE_TRANSACTION'; groupId: string; atMs: number }
+  | { type: 'BREAK_BILL'; includeHalfCoins: boolean; atMs: number };
+
 export type GameCommand =
+  | TransactionCommand
   | {
       type: 'START_TRIP';
       tripId: string;
@@ -21,25 +36,14 @@ export type GameCommand =
   | { type: 'OPEN_HANDOFF'; atMs: number; forced: boolean }
   | { type: 'RETURN_TO_ROUTES'; atMs: number }
   | {
-      type: 'SYNC_TRANSACTION_STATE';
-      transaction: import('../state/gameState').TransactionState;
-      cause: TransactionSyncCause;
-      atMs: number;
-    }
-  | { type: 'COLLECT_FARE'; groupId: string; atMs: number }
-  | { type: 'STAGE_CHANGE'; denom: import('../../types/game').DenomHalves; atMs: number }
-  | { type: 'CLEAR_STAGED_CHANGE'; atMs: number }
-  | {
-      type: 'HOLD_FOR_CHANGE';
-      groupId: string;
-      expectedChangeHalves: number;
+      type: 'INITIALIZE_TRANSACTION';
+      transaction: TransactionState;
       atMs: number;
     }
   | {
-      type: 'SETTLE_TRANSACTION';
-      groupId: string;
-      selectedChangeHalves: number;
-      expectedChangeHalves: number;
+      type: 'PATCH_TRANSACTION';
+      patch: TransactionPatch;
+      cause: TransactionUpdateCause;
       atMs: number;
     }
   | {
@@ -70,13 +74,9 @@ export type GameCommand =
     }
   | { type: 'RESET_SESSION'; atMs: number };
 
-export type TransactionSyncCause =
+export type TransactionUpdateCause =
   | 'trip_initialized'
   | 'passenger_updated'
-  | 'fare_collected'
-  | 'fare_held'
-  | 'change_staged'
-  | 'change_cleared'
   | 'wallet_updated';
 
 export type GameCommandType = GameCommand['type'];

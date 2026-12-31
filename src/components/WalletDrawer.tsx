@@ -154,6 +154,7 @@ export const WalletDrawer: React.FC<WalletDrawerProps> = ({
           return (
             <button
               key={denom}
+              data-testid={`wallet-denom-${denom}`}
               type="button"
               disabled={disabled}
               onClick={() => onAddChangeDenom(denom)}
