@@ -84,6 +84,9 @@ export const reduceTransaction = (
           ...state,
           wallet: nextWallet,
           stagedChange: [],
+          mistakesCount: state.mistakesCount + (acceptedUnresolvedTorn ? 1 : 0),
+          tornBillsAcceptedCount:
+            state.tornBillsAcceptedCount + (acceptedUnresolvedTorn ? 1 : 0),
           groups: updateGroup(state, action.groupId, (current) => ({
             ...current,
             state: 'waiting_change',

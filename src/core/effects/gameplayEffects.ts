@@ -16,6 +16,7 @@ export interface PresentationEffect {
   toastText?: string;
   toastTone?: 'info' | 'success' | 'warning' | 'danger' | 'goodwill';
   toastCategory?: 'meme' | 'action';
+  toastDurationMs?: number;
   soundCue?: SoundCue;
 }
 

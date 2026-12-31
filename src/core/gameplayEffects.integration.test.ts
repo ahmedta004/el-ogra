@@ -106,4 +106,69 @@ describe('full gameplay effect integration', () => {
     expect(effects.map((event) => event.type === 'GAMEPLAY_EFFECT_APPLIED' && event.effect.reason))
       .toEqual(scenarios.map(([reason]) => reason));
   });
+
+  it('preserves toastDurationMs and detects zero patience on gameplay effects', () => {
+    const controller = new GameController();
+    controller.dispatch({
+      type: 'START_TRIP',
+      tripId: 'patience-zero-trip',
+      chapterId: 'chapter-01',
+      routeId: 'balad-12-5',
+      seed: 103,
+      initialGoodwill: 25,
+      atMs: 1,
+    });
+
+    const emitted = controller.dispatch({
+      type: 'EMIT_PRESENTATION_EFFECT',
+      atMs: 2,
+      effect: {
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'handoff_patience_zero',
+        presentation: {
+          toastText: 'الأسطى نزلنا!',
+          toastTone: 'danger',
+          toastDurationMs: 6800,
+          soundCue: 'angry_driver',
+        },
+      },
+    });
+    expect(emitted.accepted).toBe(true);
+    expect(emitted.events[0]?.event).toMatchObject({
+      type: 'PRESENTATION_EFFECT_EMITTED',
+      effect: {
+        presentation: {
+          toastDurationMs: 6800,
+          soundCue: 'angry_driver',
+        },
+      },
+    });
+
+    const drained = controller.dispatch({
+      type: 'APPLY_GAMEPLAY_EFFECT',
+      tripId: 'patience-zero-trip',
+      atMs: 3,
+      effect: {
+        meter: { type: 'PATIENCE_DELTA', amount: -100 },
+        reason: 'torn_bill_accepted',
+        presentation: {
+          toastText: 'ورقة مقطوعة',
+          toastTone: 'danger',
+          toastDurationMs: 7000,
+          soundCue: 'angry_driver',
+        },
+      },
+    });
+    expect(drained.accepted).toBe(true);
+    expect(drained.state.meters.patience).toBe(0);
+    expect(drained.events[0]?.event).toMatchObject({
+      type: 'GAMEPLAY_EFFECT_APPLIED',
+      effect: {
+        presentation: {
+          toastDurationMs: 7000,
+          soundCue: 'angry_driver',
+        },
+      },
+    });
+  });
 });

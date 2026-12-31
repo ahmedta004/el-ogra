@@ -104,7 +104,8 @@ export const ActiveTransactionTray: React.FC<ActiveTransactionTrayProps> = ({
   const isElderly = activeGroup.state === 'elderly_free';
   const isFoodGag = activeGroup.state === 'food_gag';
   const isWaitingChange = activeGroup.state === 'waiting_change';
-  const isTornUnresolved = activeGroup.isTorn && !activeGroup.tornResolved;
+  const isTornUnresolved =
+    activeGroup.isTorn && !activeGroup.tornResolved && !activeGroup.billCollected;
   const needsChange = activeGroup.expectedChangeHalves > 0;
   const canSubmit = selectedChangeHalves === activeGroup.expectedChangeHalves;
 

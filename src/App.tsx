@@ -52,7 +52,10 @@ import { reduceTransaction } from './core/transactions/transactionReducer';
 import type { TransactionSyncCause } from './core/commands/gameCommands';
 import type { TransactionState } from './core/state/gameState';
 import type { GameMeters } from './core/effects/meterEffects';
-import type { GameplayEffect } from './core/effects/gameplayEffects';
+import type {
+  GameplayEffect,
+  PresentationEffect,
+} from './core/effects/gameplayEffects';
 import type {
   DenomHalves,
   DroppedCashState,
@@ -101,11 +104,14 @@ export const App: React.FC = () => {
   const lastEventAtMsRef = useRef(0);
   const speedBumpClearRef = useRef<number | null>(null);
   const tripStartedAtRef = useRef<number>(Date.now());
+  const openHandoffRef = useRef<(forcedPatience?: number) => void>(() => {});
+
   const lifecycleControllerRef = useRef(new GameController());
   const [, setCoreRevision] = useState(0);
   const controller = lifecycleControllerRef.current;
-  const transaction = controller.getState().transaction;
-  const meters = controller.getState().meters;
+  const coreState = controller.getState();
+  const transaction = coreState.transaction;
+  const meters = coreState.meters;
   const patience = meters.patience;
   const goodwill = meters.goodwill;
   const groups = transaction?.groups ?? [];
@@ -120,10 +126,23 @@ export const App: React.FC = () => {
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
 
-  useEffect(() => controller.subscribe(() => setCoreRevision((value) => value + 1)), [controller]);
+  useEffect(
+    () => controller.subscribe(() => setCoreRevision((value) => value + 1)),
+    [controller]
+  );
 
+  /** Always reads the freshest transaction state directly from GameController (immune to stale React closures). */
+  const getCurrentTransaction = useCallback(
+    (): TransactionState | null => lifecycleControllerRef.current.getState().transaction,
+    []
+  );
+
+  /** Atomically commits a full or partial TransactionState update in ONE dispatch (no 6x re-render storm). */
   const commitTransactionPatch = useCallback(
-    (patch: Partial<TransactionState>, cause: TransactionSyncCause = 'passenger_updated') => {
+    (
+      patch: Partial<TransactionState>,
+      cause: TransactionSyncCause = 'passenger_updated'
+    ) => {
       const current = lifecycleControllerRef.current.getState().transaction;
       if (!current) return;
       lifecycleControllerRef.current.dispatch({
@@ -136,48 +155,72 @@ export const App: React.FC = () => {
     []
   );
 
-  const setTransactionField = <K extends keyof TransactionState>(
-    key: K,
-    value: SetStateAction<TransactionState[K]>,
-    cause: TransactionSyncCause = 'passenger_updated'
-  ) => {
-    const current = lifecycleControllerRef.current.getState().transaction;
-    if (!current) return;
-    const next = typeof value === 'function'
-      ? (value as (previous: TransactionState[K]) => TransactionState[K])(current[key])
-      : value;
-    commitTransactionPatch({ [key]: next } as Pick<TransactionState, K>, cause);
-  };
+  const setTransactionField = useCallback(
+    <K extends keyof TransactionState>(
+      key: K,
+      value: SetStateAction<TransactionState[K]>,
+      cause: TransactionSyncCause = 'passenger_updated'
+    ) => {
+      const current = lifecycleControllerRef.current.getState().transaction;
+      if (!current) return;
+      const next =
+        typeof value === 'function'
+          ? (value as (previous: TransactionState[K]) => TransactionState[K])(
+              current[key]
+            )
+          : value;
+      commitTransactionPatch({ [key]: next } as Pick<TransactionState, K>, cause);
+    },
+    [commitTransactionPatch]
+  );
 
-  const setGroups = (value: SetStateAction<SeatGroup[]>) => setTransactionField('groups', value);
-  const setSelectedGroupId = (value: SetStateAction<string | null>) => setTransactionField('selectedGroupId', value, 'passenger_updated');
-  const setWallet = (value: SetStateAction<Wallet>) => setTransactionField('wallet', value, 'wallet_updated');
-  const setStagedChange = (value: SetStateAction<DenomHalves[]>) => setTransactionField('stagedChange', value, 'change_staged');
-  const setTornBillsAcceptedCount = (value: SetStateAction<number>) => setTransactionField('tornBillsAcceptedCount', value);
-  const setMistakesCount = (value: SetStateAction<number>) => setTransactionField('mistakesCount', value);
-  const setTotalTransactions = (value: SetStateAction<number>) => setTransactionField('totalTransactions', value, 'fare_collected');
+  const setGroups = useCallback(
+    (value: SetStateAction<SeatGroup[]>) => setTransactionField('groups', value),
+    [setTransactionField]
+  );
+  const setSelectedGroupId = useCallback(
+    (value: SetStateAction<string | null>) =>
+      setTransactionField('selectedGroupId', value, 'passenger_updated'),
+    [setTransactionField]
+  );
+  const setWallet = useCallback(
+    (value: SetStateAction<Wallet>) =>
+      setTransactionField('wallet', value, 'wallet_updated'),
+    [setTransactionField]
+  );
+  const setMistakesCount = useCallback(
+    (value: SetStateAction<number>) => setTransactionField('mistakesCount', value),
+    [setTransactionField]
+  );
 
-  const setMeters = (value: SetStateAction<GameMeters>) => {
+  const setMeters = useCallback((value: SetStateAction<GameMeters>) => {
     const current = lifecycleControllerRef.current.getState();
     if (!current.trip) return;
-    const next = typeof value === 'function'
-      ? (value as (previous: GameMeters) => GameMeters)(current.meters)
-      : value;
+    const next =
+      typeof value === 'function'
+        ? (value as (previous: GameMeters) => GameMeters)(current.meters)
+        : value;
     lifecycleControllerRef.current.dispatch({
       type: 'SET_METERS',
       tripId: current.trip.tripId,
       patience: next.patience,
       goodwill: next.goodwill,
-      reason: 'legacy_meter_adapter',
+      reason: 'meter_tick_update',
       atMs: Date.now(),
     });
-  };
-  const setPatience = (value: SetStateAction<number>) =>
-    setMeters((current) => ({ ...current, patience: typeof value === 'function'
-      ? (value as (previous: number) => number)(current.patience) : value }));
-  const setGoodwill = (value: SetStateAction<number>) =>
-    setMeters((current) => ({ ...current, goodwill: typeof value === 'function'
-      ? (value as (previous: number) => number)(current.goodwill) : value }));
+  }, []);
+
+  const setPatience = useCallback(
+    (value: SetStateAction<number>) =>
+      setMeters((current) => ({
+        ...current,
+        patience:
+          typeof value === 'function'
+            ? (value as (previous: number) => number)(current.patience)
+            : value,
+      })),
+    [setMeters]
+  );
 
   const isRelaxed = profile.paceMode !== 'fast';
   const hasCasio = profile.ownedTools.includes('casio_calculator');
@@ -188,7 +231,6 @@ export const App: React.FC = () => {
     soundEngine.setMuted(profile.muted);
     saveProfile(profile);
   }, [profile]);
-
 
   // Stacked, hover-pausable toast manager (comedy/event toasts stay readable for ~6s!)
   const showToast = useCallback(
@@ -211,7 +253,6 @@ export const App: React.FC = () => {
 
       toastRemainingRef.current.set(id, durationMs);
       setToasts((prev) => {
-        // Keep up to 2 recent toasts (3 max), prioritizing 'meme' toasts over routine 'action' ones
         const next = [...prev, { id, text, tone, durationMs, category }];
         if (next.length <= 3) return next;
         const dropActionIdx = next.findIndex((t) => t.category === 'action');
@@ -237,10 +278,58 @@ export const App: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  /** Unified presentation adapter — handles ALL sound cues (including angry_driver) & custom toast durations. */
+  const playPresentation = useCallback(
+    (presentation?: PresentationEffect) => {
+      if (!presentation) return;
+      if (presentation.toastText) {
+        showToast(
+          presentation.toastText,
+          presentation.toastTone ?? 'info',
+          presentation.toastCategory ?? 'meme',
+          presentation.toastDurationMs
+        );
+      }
+      switch (presentation.soundCue) {
+        case 'success':
+          soundEngine.playSuccess();
+          break;
+        case 'error':
+          soundEngine.playError();
+          break;
+        case 'angry_driver':
+          soundEngine.playAngryDriver();
+          break;
+        case 'horn':
+          soundEngine.playHorn();
+          break;
+        case 'coin':
+          soundEngine.playCoin();
+          break;
+        case 'bill':
+          soundEngine.playBill();
+          break;
+        case 'speed_bump':
+          soundEngine.playSpeedBump();
+          soundEngine.playHorn();
+          break;
+        case 'wake_tap':
+          soundEngine.playWakeTap();
+          break;
+        case 'victory':
+          soundEngine.playVictory();
+          break;
+      }
+    },
+    [showToast]
+  );
+
   const dispatchGameplayEffect = useCallback(
     (effect: GameplayEffect) => {
-      const tripId = lifecycleControllerRef.current.getState().trip?.tripId;
+      const current = lifecycleControllerRef.current.getState();
+      const tripId = current.trip?.tripId;
       if (!tripId) return false;
+      const prevPatience = current.meters.patience;
       const result = lifecycleControllerRef.current.dispatch({
         type: 'APPLY_GAMEPLAY_EFFECT',
         tripId,
@@ -248,51 +337,30 @@ export const App: React.FC = () => {
         atMs: Date.now(),
       });
       if (!result.accepted) return false;
-      const presentation = effect.presentation;
-      if (presentation?.toastText) {
-        showToast(
-          presentation.toastText,
-          presentation.toastTone ?? 'info',
-          presentation.toastCategory ?? 'meme'
-        );
-      }
-      switch (presentation?.soundCue) {
-        case 'success': soundEngine.playSuccess(); break;
-        case 'error': soundEngine.playError(); break;
-        case 'angry_driver': soundEngine.playAngryDriver(); break;
-        case 'horn': soundEngine.playHorn(); break;
-        case 'coin': soundEngine.playCoin(); break;
-        case 'bill': soundEngine.playBill(); break;
-        case 'speed_bump': soundEngine.playSpeedBump(); soundEngine.playHorn(); break;
-        case 'wake_tap': soundEngine.playWakeTap(); break;
-        case 'victory': soundEngine.playVictory(); break;
+
+      playPresentation(effect.presentation);
+
+      // Guaranteed Game-Over check whenever ANY gameplay effect drains patience to 0!
+      if (prevPatience > 0 && result.state.meters.patience <= 0) {
+        window.setTimeout(() => openHandoffRef.current(0), 60);
       }
       return true;
     },
-    [showToast]
+    [playPresentation]
   );
 
   const dispatchPresentationEffect = useCallback(
     (effect: GameplayEffect) => {
       const result = lifecycleControllerRef.current.dispatch({
-        type: 'EMIT_PRESENTATION_EFFECT', effect, atMs: Date.now(),
+        type: 'EMIT_PRESENTATION_EFFECT',
+        effect,
+        atMs: Date.now(),
       });
       if (!result.accepted) return false;
-      const presentation = effect.presentation;
-      if (presentation?.toastText) {
-        showToast(presentation.toastText, presentation.toastTone ?? 'info', presentation.toastCategory ?? 'meme');
-      }
-      switch (presentation?.soundCue) {
-        case 'success': soundEngine.playSuccess(); break;
-        case 'error': soundEngine.playError(); break;
-        case 'horn': soundEngine.playHorn(); break;
-        case 'coin': soundEngine.playCoin(); break;
-        case 'bill': soundEngine.playBill(); break;
-        case 'victory': soundEngine.playVictory(); break;
-      }
+      playPresentation(effect.presentation);
       return true;
     },
-    [showToast]
+    [playPresentation]
   );
 
   // Tick toast lifetimes (pauses automatically while user hovers a toast OR pauses game!)
@@ -352,7 +420,8 @@ export const App: React.FC = () => {
         (g) => g.state === 'passing' || g.state === 'elderly_free'
       );
 
-      controller.dispatch({
+      // Single atomic initialization of controller transaction snapshot
+      lifecycleControllerRef.current.dispatch({
         type: 'SYNC_TRANSACTION_STATE',
         transaction: {
           groups: tripGroups,
@@ -377,13 +446,7 @@ export const App: React.FC = () => {
       setRoute(targetRoute);
       setShiftMode(isShift);
       setShiftIndex(nextShiftIndex);
-      setGroups(tripGroups);
-      setSelectedGroupId(firstActive?.id ?? null);
-      setWallet(initialWallet);
       setStartingWalletTotalHalves(initialTotal);
-      setStagedChange([]);
-      setPatience(100);
-      setGoodwill(profile.goodwill);
       setSpeedBumpActive(false);
       setSpeedBumpsTriggered(0);
       setDroppedCash(null);
@@ -392,25 +455,24 @@ export const App: React.FC = () => {
       setExtraSeatAdded(false);
       setPeerCallCooldownSec(0);
       setIsPaused(false);
-      setTornBillsAcceptedCount(0);
-      setMistakesCount(0);
-      setTotalTransactions(0);
       setElapsedSec(0);
       setRewardClaimedThisTrip(0);
       readingGraceMsRef.current = 4000;
       lastEventAtMsRef.current = startedAtMs;
       tripStartedAtRef.current = startedAtMs;
       setScreen('playing');
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'trip_started',
         presentation: {
           toastText: `🚐 طلعنا على ${targetRoute.name} — الأجرة ${formatEGP(targetRoute.fareHalves)} جنيه!${usePack ? ' (كيس الفكة جاهز 🪙)' : ''}`,
-          toastTone: 'info', soundCue: 'horn',
+          toastTone: 'info',
+          toastDurationMs: 4800,
+          soundCue: 'horn',
         },
       });
     },
-    [dispatchGameplayEffect, profile.goodwill, profile.hasNextRideChangePack]
+    [dispatchPresentationEffect, profile.goodwill, profile.hasNextRideChangePack]
   );
 
   const activeGroup = useMemo(
@@ -433,8 +495,7 @@ export const App: React.FC = () => {
   );
 
   const collectedOtherCount = useMemo(
-    () =>
-      groups.filter((g) => !g.isSelfSeat && g.state === 'settled').length,
+    () => groups.filter((g) => !g.isSelfSeat && g.state === 'settled').length,
     [groups]
   );
 
@@ -485,6 +546,8 @@ export const App: React.FC = () => {
       !canMakeExactChange(wallet, activeGroup.expectedChangeHalves)
   );
 
+  // Suggest only denominations actually available in the player's drawer right now
+  // so clicking "💡 جهّز الفكة" ALWAYS succeeds against controller validation.
   const notebookSuggestedBills = useMemo(() => {
     if (
       !hasNotebook ||
@@ -494,10 +557,7 @@ export const App: React.FC = () => {
     ) {
       return null;
     }
-    const effectiveWallet = activeGroup.billCollected
-      ? wallet
-      : addBillsToWallet(wallet, activeGroup.bills);
-    return findBestChangeSubset(effectiveWallet, activeGroup.expectedChangeHalves);
+    return findBestChangeSubset(wallet, activeGroup.expectedChangeHalves);
   }, [activeGroup, hasNotebook, wallet]);
 
   const handoff = useMemo(() => {
@@ -613,17 +673,20 @@ export const App: React.FC = () => {
       if (effectivePatience <= 0) {
         dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-          reason: 'handoff_patience_zero', presentation: { soundCue: 'angry_driver' },
+          reason: 'handoff_patience_zero',
+          presentation: { soundCue: 'angry_driver' },
         });
       } else if (isPerfectWin) {
         dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-          reason: 'handoff_perfect', presentation: { soundCue: 'victory' },
+          reason: 'handoff_perfect',
+          presentation: { soundCue: 'victory' },
         });
       } else {
         dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-          reason: 'handoff_complete', presentation: { soundCue: 'horn' },
+          reason: 'handoff_complete',
+          presentation: { soundCue: 'horn' },
         });
       }
 
@@ -641,6 +704,8 @@ export const App: React.FC = () => {
       totalTransactions,
     ]
   );
+
+  openHandoffRef.current = openHandoffScreen;
 
   // Arrival scheduler: smoothly feeds new riders WITHOUT piling up the whole bus while reading!
   useEffect(() => {
@@ -673,21 +738,39 @@ export const App: React.FC = () => {
           ? 'food_gag'
           : 'passing';
 
-      setGroups((prev) =>
-        prev.map((g) => (g.id === nextIdle.id ? { ...g, state: nextState } : g))
+      const currentTx = getCurrentTransaction();
+      if (!currentTx) return;
+      const updatedGroups = currentTx.groups.map((g) =>
+        g.id === nextIdle.id ? { ...g, state: nextState } : g
       );
-      dispatchPresentationEffect({
-        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-        reason: 'passenger_arrived', presentation: { soundCue: 'bill' },
-      });
-      if (!selectedGroupId) {
-        setSelectedGroupId(nextIdle.id);
+      commitTransactionPatch(
+        {
+          groups: updatedGroups,
+          selectedGroupId: currentTx.selectedGroupId ?? nextIdle.id,
+        },
+        'passenger_updated'
+      );
+      if (!currentTx.selectedGroupId) {
         readingGraceMsRef.current = 2400;
       }
+      dispatchPresentationEffect({
+        meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+        reason: 'passenger_arrived',
+        presentation: { soundCue: 'bill' },
+      });
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [dispatchPresentationEffect, groups, isPaused, isRelaxed, route.arrivalIntervalMs, screen, selectedGroupId]);
+  }, [
+    commitTransactionPatch,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    groups,
+    isPaused,
+    isRelaxed,
+    route.arrivalIntervalMs,
+    screen,
+  ]);
 
   // 250ms simulation tick: breathable patience drain + reading grace period
   useEffect(() => {
@@ -733,7 +816,7 @@ export const App: React.FC = () => {
       }
 
       if (shoutMessage) {
-        dispatchGameplayEffect({
+        dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: timeoutPenalty > 0 ? 'waiting_change_timeout' : 'waiting_change_shout',
           presentation: {
@@ -746,7 +829,6 @@ export const App: React.FC = () => {
 
       setPeerCallCooldownSec((c) => Math.max(0, c - 0.25));
 
-      // Respect reading grace period so reading a new passenger's quote never drains patience!
       if (readingGraceMsRef.current > 0) {
         readingGraceMsRef.current = Math.max(0, readingGraceMsRef.current - 250);
       }
@@ -760,7 +842,7 @@ export const App: React.FC = () => {
               : 0;
           const nextP = Math.max(0, prev - drain - timeoutPenalty);
           if (nextP <= 0 && prev > 0) {
-            window.setTimeout(() => openHandoffScreen(0), 60);
+            window.setTimeout(() => openHandoffRef.current(0), 60);
           }
           return nextP;
         });
@@ -768,7 +850,15 @@ export const App: React.FC = () => {
     }, 250);
 
     return () => window.clearInterval(interval);
-  }, [dispatchGameplayEffect, isPaused, isRelaxed, openHandoffScreen, route.patienceDrainPerSec, screen]);
+  }, [
+    dispatchPresentationEffect,
+    isPaused,
+    isRelaxed,
+    route.patienceDrainPerSec,
+    screen,
+    setGroups,
+    setPatience,
+  ]);
 
   // Speed bump + Dropped Cash Combo scheduler (spaced comfortably so events never pile up!)
   useEffect(() => {
@@ -788,36 +878,52 @@ export const App: React.FC = () => {
         walletRef.current[10] > 0
       ) {
         if (hasMoneyPouch) {
-          dispatchGameplayEffect({
+          dispatchPresentationEffect({
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'speed_bump_money_pouch',
             presentation: {
               toastText: '💥 مطب عنيف! بس حافظة الفلوس مسكت الفكة كلها 💼✨',
-              toastTone: 'success', soundCue: 'speed_bump',
+              toastTone: 'success',
+              soundCue: 'speed_bump',
             },
           });
         } else {
-          setWallet((w) => removeBillsFromWallet(w, [10]));
-          setStagedChange([]);
+          const currentTx = getCurrentTransaction();
+          if (currentTx) {
+            commitTransactionPatch(
+              {
+                wallet: removeBillsFromWallet(currentTx.wallet, [10]),
+                stagedChange: [],
+              },
+              'wallet_updated'
+            );
+          }
           setDroppedCash({
             amountHalves: 10,
             denoms: [10],
             seatHint: 'تحت الكرسي القلاب',
           });
-          dispatchGameplayEffect({
+          dispatchPresentationEffect({
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'speed_bump_dropped_cash',
             presentation: {
-              toastText: '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس «🔦 فلاش الموبايل» تحت الكروكي وهاتها!',
-              toastTone: 'warning', soundCue: 'speed_bump',
+              toastText:
+                '💥 مطب عنيف! وقعت ٥ جنيه تحت الكرسي القلاب — دوس «🔦 فلاش الموبايل» تحت الكروكي وهاتها!',
+              toastTone: 'warning',
+              toastDurationMs: 7000,
+              soundCue: 'speed_bump',
             },
           });
         }
       } else {
-        dispatchGameplayEffect({
+        dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'speed_bump',
-          presentation: { toastText: pickRandom(SPEED_BUMP_QUOTES), toastTone: 'warning', soundCue: 'speed_bump' },
+          presentation: {
+            toastText: pickRandom(SPEED_BUMP_QUOTES),
+            toastTone: 'warning',
+            soundCue: 'speed_bump',
+          },
         });
       }
 
@@ -828,14 +934,16 @@ export const App: React.FC = () => {
 
     return () => window.clearTimeout(timer);
   }, [
+    commitTransactionPatch,
+    dispatchPresentationEffect,
     droppedCash,
+    getCurrentTransaction,
     hasMoneyPouch,
     isPaused,
     isRelaxed,
     route.droppedCoinEnabled,
     route.speedBumpCount,
     screen,
-    dispatchGameplayEffect,
     speedBumpsTriggered,
   ]);
 
@@ -849,32 +957,40 @@ export const App: React.FC = () => {
     ) {
       return undefined;
     }
+    let innerTimer: number | null = null;
     const timer = window.setTimeout(() => {
       const msSinceLast = Date.now() - lastEventAtMsRef.current;
       const extraWait = msSinceLast < 12000 ? 12000 - msSinceLast : 0;
-      window.setTimeout(() => {
-        if (isPaused) return;
+      innerTimer = window.setTimeout(() => {
+        if (lifecycleControllerRef.current.getState().phase !== 'playing') return;
         lastEventAtMsRef.current = Date.now();
         setCassetteBlastDone(true);
         setCassetteBlasting(true);
         const started = soundEngine.startCassette();
         setCassettePlaying(started);
-        dispatchGameplayEffect({
+        dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'cassette_blast_started',
-          presentation: { toastText: pickRandom(CASSETTE_BLAST_QUOTES), toastTone: 'warning' },
+          presentation: {
+            toastText: pickRandom(CASSETTE_BLAST_QUOTES),
+            toastTone: 'warning',
+            toastDurationMs: 6800,
+          },
         });
       }, extraWait);
     }, isRelaxed ? 36000 : 24000);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (innerTimer !== null) window.clearTimeout(innerTimer);
+    };
   }, [
     cassetteBlastDone,
+    dispatchPresentationEffect,
     isPaused,
     isRelaxed,
     route.cassetteComboEnabled,
     screen,
-    dispatchGameplayEffect,
   ]);
 
   // "خدو بس!" Extra Passenger #15 scheduler (OGRA-031)
@@ -894,15 +1010,28 @@ export const App: React.FC = () => {
       setExtraSeatAdded(true);
       const extra = createExtraPassengerGroup(route);
       setGroups((prev) => [...prev, extra]);
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'extra_passenger_added',
-        presentation: { toastText: pickRandom(EXTRA_SEAT_QUOTES), toastTone: 'warning', soundCue: 'horn' },
+        presentation: {
+          toastText: pickRandom(EXTRA_SEAT_QUOTES),
+          toastTone: 'warning',
+          toastDurationMs: 6800,
+          soundCue: 'horn',
+        },
       });
     }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [dispatchGameplayEffect, extraSeatAdded, isPaused, route, screen, settledCount]);
+  }, [
+    dispatchPresentationEffect,
+    extraSeatAdded,
+    isPaused,
+    route,
+    screen,
+    setGroups,
+    settledCount,
+  ]);
 
   const pickNextGroupAfter = useCallback(
     (updatedGroups: SeatGroup[], handledGroupId: string) => {
@@ -925,109 +1054,141 @@ export const App: React.FC = () => {
   const handleSelectSeatGroup = useCallback(
     (groupId: string) => {
       if (isPaused) return;
-      const target = groups.find((g) => g.id === groupId);
+      const currentTx = getCurrentTransaction();
+      if (!currentTx) return;
+      const target = currentTx.groups.find((g) => g.id === groupId);
       if (!target) return;
 
       if (target.state === 'sleeping') {
         const nextTaps = target.wakeTaps + 1;
         if (nextTaps < 2) {
-          setGroups((prev) =>
-            prev.map((g) =>
+          commitTransactionPatch({
+            groups: currentTx.groups.map((g) =>
               g.id === groupId ? { ...g, wakeTaps: nextTaps } : g
-            )
-          );
-          dispatchGameplayEffect({
+            ),
+          });
+          dispatchPresentationEffect({
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'sleeper_wake_first_tap',
-            presentation: { toastText: pickRandom(SLEEPER_WAKE_FIRST_TAP), toastTone: 'info', soundCue: 'wake_tap' },
+            presentation: {
+              toastText: pickRandom(SLEEPER_WAKE_FIRST_TAP),
+              toastTone: 'info',
+              soundCue: 'wake_tap',
+            },
           });
         } else {
-          setGroups((prev) =>
-            prev.map((g) =>
+          commitTransactionPatch({
+            groups: currentTx.groups.map((g) =>
               g.id === groupId
                 ? { ...g, wakeTaps: nextTaps, state: 'passing' }
                 : g
-            )
-          );
-          setSelectedGroupId(groupId);
+            ),
+            selectedGroupId: groupId,
+            stagedChange: [],
+          });
           readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
-          setStagedChange([]);
-          dispatchGameplayEffect({
+          dispatchPresentationEffect({
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'sleeper_woke_up',
-            presentation: { toastText: pickRandom(SLEEPER_WAKE_SECOND_TAP), toastTone: 'success', soundCue: 'wake_tap' },
+            presentation: {
+              toastText: pickRandom(SLEEPER_WAKE_SECOND_TAP),
+              toastTone: 'success',
+              soundCue: 'wake_tap',
+            },
           });
         }
         return;
       }
 
       if (target.state === 'idle') {
-        dispatchGameplayEffect({
+        dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'idle_seat_selected',
-          presentation: { toastText: 'الراكب ده لسه مطلعش الأجرة.. ركز مع اللي باعتين فلوس!', toastTone: 'info', toastCategory: 'action' },
+          presentation: {
+            toastText: 'الراكب ده لسه مطلعش الأجرة.. ركز مع اللي باعتين فلوس!',
+            toastTone: 'info',
+            toastCategory: 'action',
+          },
         });
         return;
       }
 
       if (target.state === 'settled') {
-        dispatchGameplayEffect({
+        dispatchPresentationEffect({
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'settled_seat_selected',
-          presentation: { toastText: 'الكرسي ده خالص ✅', toastTone: 'success', toastCategory: 'action' },
+          presentation: {
+            toastText: 'الكرسي ده خالص ✅',
+            toastTone: 'success',
+            toastCategory: 'action',
+            toastDurationMs: 1800,
+          },
         });
         return;
       }
 
-      setSelectedGroupId(groupId);
+      commitTransactionPatch({ selectedGroupId: groupId, stagedChange: [] });
       readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
-      setStagedChange([]);
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'passenger_selected',
         presentation: { soundCue: 'bill' },
       });
     },
-    [dispatchGameplayEffect, groups, isPaused, isRelaxed]
+    [
+      commitTransactionPatch,
+      dispatchPresentationEffect,
+      getCurrentTransaction,
+      isPaused,
+      isRelaxed,
+    ]
   );
 
-  // Pay Sami's own seat #3 (OGRA-001!)
+  // Pay Sami's own seat #3 (OGRA-001!) — reads fresh transaction state directly from controller
   const handlePaySelfFare = useCallback(() => {
-    if (!activeGroup || !activeGroup.isSelfSeat) return;
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || !target.isSelfSeat) return;
+
     const intent = lifecycleControllerRef.current.dispatch({
       type: 'COLLECT_FARE',
-      groupId: activeGroup.id,
+      groupId: target.id,
       atMs: Date.now(),
     });
     if (!intent.accepted) return;
+
     const selfBills = decomposeHalvesToBills(route.fareHalves);
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'COLLECT_SELF_FARE', groupId: activeGroup.id, bills: selfBills }
-    );
+    const reduced = reduceTransaction(currentTx, {
+      type: 'COLLECT_SELF_FARE',
+      groupId: target.id,
+      bills: selfBills,
+    });
     if (!reduced.accepted) return;
-    setWallet(reduced.state.wallet);
-    setGroups(reduced.state.groups);
-    setTotalTransactions(reduced.state.totalTransactions);
-    setStagedChange(reduced.state.stagedChange);
-    setSelectedGroupId(pickNextGroupAfter(reduced.state.groups, activeGroup.id));
-    dispatchGameplayEffect({
+
+    commitTransactionPatch(
+      {
+        ...reduced.state,
+        selectedGroupId: pickNextGroupAfter(reduced.state.groups, target.id),
+      },
+      'fare_collected'
+    );
+    dispatchPresentationEffect({
       meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
       reason: 'self_fare_collected',
       presentation: {
         toastText: `تمام! دفعت أجرة نفسك (${formatEGP(route.fareHalves)} ج) عشان السواق ميقفشكش 😅`,
-        toastTone: 'success', soundCue: 'coin',
+        toastTone: 'success',
+        soundCue: 'coin',
       },
     });
-  }, [activeGroup, dispatchGameplayEffect, groups, pickNextGroupAfter, route.fareHalves]);
+  }, [
+    commitTransactionPatch,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    pickNextGroupAfter,
+    route.fareHalves,
+  ]);
 
   // Recover dropped cash with passenger phone flashlight (OGRA-018 + 027 + 035)
   const handleRecoverDroppedCash = useCallback(() => {
@@ -1038,23 +1199,29 @@ export const App: React.FC = () => {
       meter: { type: 'GOODWILL_DELTA', amount: 10 },
       reason: 'dropped_cash_recovered',
       presentation: {
-        toastText: '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! الجدعنة لسه بخير (+10 جدعنة 💛)',
-        toastTone: 'goodwill', soundCue: 'success',
+        toastText:
+          '🔦 راكب شغّل فلاش موبايله وجابهالك من تحت الكرسي! الجدعنة لسه بخير (+10 جدعنة 💛)',
+        toastTone: 'goodwill',
+        soundCue: 'success',
       },
     });
-  }, [dispatchGameplayEffect, droppedCash]);
+  }, [dispatchGameplayEffect, droppedCash, setWallet]);
 
   // Resolve "اتفضل!" food vs. fare gag (OGRA-026 / 039)
   const handleResolveFoodGag = useCallback(() => {
-    if (!activeGroup || activeGroup.state !== 'food_gag') return;
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || target.state !== 'food_gag') return;
+
     const realQuote = buildPassengerPaymentQuote(
-      activeGroup.peopleCount,
-      activeGroup.bills,
-      activeGroup.expectedChangeHalves
+      target.peopleCount,
+      target.bills,
+      target.expectedChangeHalves
     );
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === activeGroup.id
+    commitTransactionPatch({
+      groups: currentTx.groups.map((g) =>
+        g.id === target.id
           ? {
               ...g,
               state: 'passing',
@@ -1062,8 +1229,8 @@ export const App: React.FC = () => {
               quote: `ههه لا يا ابني الفطير ليك والأجرة أهي! ${realQuote}`,
             }
           : g
-      )
-    );
+      ),
+    });
     readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
     dispatchGameplayEffect({
       meter: { type: 'BOTH_DELTA', patience: 5, goodwill: 5 },
@@ -1074,30 +1241,38 @@ export const App: React.FC = () => {
         soundCue: 'success',
       },
     });
-  }, [activeGroup, dispatchGameplayEffect, isRelaxed]);
+  }, [
+    commitTransactionPatch,
+    dispatchGameplayEffect,
+    getCurrentTransaction,
+    isRelaxed,
+  ]);
 
   const handleRejectTornBill = useCallback(() => {
-    if (!activeGroup || !activeGroup.isTorn || activeGroup.tornResolved) return;
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || !target.isTorn || target.tornResolved || target.billCollected) return;
 
     const newBills = getCleanReplacementBill(
-      activeGroup.groupFareHalves,
-      activeGroup.bills
+      target.groupFareHalves,
+      target.bills
     );
     const newBillHalves = newBills.reduce((a, b) => a + b, 0);
     const newExpectedChange = calculateExpectedChange(
       newBillHalves,
       route.fareHalves,
-      activeGroup.peopleCount
+      target.peopleCount
     );
     const newQuote = buildPassengerPaymentQuote(
-      activeGroup.peopleCount,
+      target.peopleCount,
       newBills,
       newExpectedChange
     );
 
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === activeGroup.id
+    commitTransactionPatch({
+      groups: currentTx.groups.map((g) =>
+        g.id === target.id
           ? {
               ...g,
               bills: newBills,
@@ -1108,114 +1283,116 @@ export const App: React.FC = () => {
               quote: newQuote,
             }
           : g
-      )
-    );
-    setStagedChange([]);
+      ),
+      stagedChange: [],
+    });
     dispatchGameplayEffect({
       meter: { type: 'BOTH_DELTA', patience: 6, goodwill: 4 },
       reason: 'torn_bill_replaced',
       presentation: {
         toastText: `${pickRandom(TORN_BILL_REJECT_QUOTES)} (+6% خُلُق • +4 جدعنة)`,
         toastTone: 'success',
+        toastDurationMs: 6500,
         soundCue: 'success',
       },
     });
-  }, [activeGroup, dispatchGameplayEffect, route.fareHalves]);
+  }, [
+    commitTransactionPatch,
+    dispatchGameplayEffect,
+    getCurrentTransaction,
+    route.fareHalves,
+  ]);
 
   const handleHoldForChange = useCallback(() => {
-    if (!activeGroup || activeGroup.state !== 'passing') return;
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || target.state !== 'passing') return;
+
     const intent = lifecycleControllerRef.current.dispatch({
       type: 'HOLD_FOR_CHANGE',
-      groupId: activeGroup.id,
-      expectedChangeHalves: activeGroup.expectedChangeHalves,
+      groupId: target.id,
+      expectedChangeHalves: target.expectedChangeHalves,
       atMs: Date.now(),
     });
     if (!intent.accepted) return;
 
     const waitMs = isRelaxed ? 55000 : 36000;
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'HOLD_FOR_CHANGE', groupId: activeGroup.id, waitMs }
-    );
+    const reduced = reduceTransaction(currentTx, {
+      type: 'HOLD_FOR_CHANGE',
+      groupId: target.id,
+      waitMs,
+    });
     if (!reduced.accepted) return;
-    const acceptedUnresolvedTorn = reduced.effect.acceptedUnresolvedTorn;
 
-    if (acceptedUnresolvedTorn) {
-      setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
-      setMistakesCount(reduced.state.mistakesCount);
+    // Single atomic sync (includes tornBillsAcceptedCount & mistakesCount!)
+    commitTransactionPatch(
+      {
+        ...reduced.state,
+        selectedGroupId: pickNextGroupAfter(reduced.state.groups, target.id),
+      },
+      'fare_held'
+    );
+
+    if (reduced.effect.acceptedUnresolvedTorn) {
       dispatchGameplayEffect({
         meter: { type: 'PATIENCE_DELTA', amount: -6 },
         reason: 'torn_bill_accepted',
         presentation: {
           toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
           toastTone: 'danger',
+          toastDurationMs: 6800,
           soundCue: 'angry_driver',
         },
       });
     } else {
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'fare_held_for_change',
         presentation: {
-          toastText: `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(activeGroup.expectedChangeHalves, { withUnit: true })}`,
+          toastText: `حطّينا الفلوس في الدرج! متنساش ترجّعلهم ${formatEGP(target.expectedChangeHalves, { withUnit: true })}`,
           toastTone: 'info',
           toastCategory: 'action',
           soundCue: 'bill',
         },
       });
     }
-
-    const updatedGroups = reduced.state.groups;
-    setWallet(reduced.state.wallet);
-    setGroups(updatedGroups);
-    lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
-    setStagedChange(reduced.state.stagedChange);
-    setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
   }, [
-    activeGroup,
-    groups,
-    isRelaxed,
-    openHandoffScreen,
-    pickNextGroupAfter,
+    commitTransactionPatch,
     dispatchGameplayEffect,
-    wallet,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    isRelaxed,
+    pickNextGroupAfter,
   ]);
 
   const handleSettleTransaction = useCallback(() => {
-    if (!activeGroup) return;
-    if (activeGroup.state !== 'passing' && activeGroup.state !== 'waiting_change') {
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || (target.state !== 'passing' && target.state !== 'waiting_change')) {
       return;
     }
 
+    const currentSelectedHalves = currentTx.stagedChange.reduce(
+      (sum, denom) => sum + denom,
+      0
+    );
+
     const intent = lifecycleControllerRef.current.dispatch({
       type: 'SETTLE_TRANSACTION',
-      groupId: activeGroup.id,
-      selectedChangeHalves,
-      expectedChangeHalves: activeGroup.expectedChangeHalves,
+      groupId: target.id,
+      selectedChangeHalves: currentSelectedHalves,
+      expectedChangeHalves: target.expectedChangeHalves,
       atMs: Date.now(),
     });
     if (!intent.accepted) return;
 
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'SETTLE_TRANSACTION', groupId: activeGroup.id, selectedChangeHalves }
-    );
+    const reduced = reduceTransaction(currentTx, {
+      type: 'SETTLE_TRANSACTION',
+      groupId: target.id,
+      selectedChangeHalves: currentSelectedHalves,
+    });
 
     if (!reduced.accepted) {
       setMistakesCount((m) => m + 1);
@@ -1223,39 +1400,44 @@ export const App: React.FC = () => {
         meter: { type: 'PATIENCE_DELTA', amount: isRelaxed ? -3 : -5 },
         reason: 'insufficient_change',
         presentation: {
-          toastText: `الباقي ناقص! المختار ${formatEGP(selectedChangeHalves)} ج — اختار الفكة من الدرج تحت (أو دوس «ثانية هدّيك الباقي»).`,
+          toastText: `الباقي ناقص! المختار ${formatEGP(currentSelectedHalves)} ج — اختار الفكة من الدرج تحت (أو دوس «ثانية هدّيك الباقي»).`,
           toastTone: 'danger',
           toastCategory: 'action',
+          toastDurationMs: 4200,
           soundCue: 'error',
         },
       });
       return;
     }
 
-    const acceptedUnresolvedTorn = reduced.effect.acceptedUnresolvedTorn;
-    const overpaid = reduced.effect.overpaid;
+    commitTransactionPatch(
+      {
+        ...reduced.state,
+        selectedGroupId: pickNextGroupAfter(reduced.state.groups, target.id),
+      },
+      'fare_collected'
+    );
 
-    if (acceptedUnresolvedTorn) {
-      // Immediate dramatic driver mirror catch! No fake green success toast!
-      setTornBillsAcceptedCount(reduced.state.tornBillsAcceptedCount);
-      setMistakesCount(reduced.state.mistakesCount);
+    if (reduced.effect.acceptedUnresolvedTorn) {
       dispatchGameplayEffect({
         meter: { type: 'PATIENCE_DELTA', amount: -6 },
         reason: 'torn_bill_settled_unresolved',
         presentation: {
           toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
           toastTone: 'danger',
+          toastDurationMs: 7000,
           soundCue: 'angry_driver',
         },
       });
-    } else if (overpaid) {
-      setMistakesCount(reduced.state.mistakesCount);
-      dispatchGameplayEffect({
+    } else if (reduced.effect.overpaid) {
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'overpaid_change',
         presentation: {
-          toastText: 'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
+          toastText:
+            'خلي بالك! ادّيت باقي زيادة عن المطلوب — كده الدرج هيعجز في الجرد!',
           toastTone: 'warning',
+          toastDurationMs: 5000,
           soundCue: 'error',
         },
       });
@@ -1267,57 +1449,47 @@ export const App: React.FC = () => {
           toastText: 'تمام يا هندسة! أجرة مظبوطة ✅',
           toastTone: 'success',
           toastCategory: 'action',
+          toastDurationMs: 2200,
           soundCue: 'success',
         },
       });
     }
-
-    const updatedGroups = reduced.state.groups;
-    setWallet(reduced.state.wallet);
-    setGroups(updatedGroups);
-    lifecycleControllerRef.current.dispatch({ type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() });
-    setTotalTransactions(reduced.state.totalTransactions);
-    setStagedChange(reduced.state.stagedChange);
-    setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
   }, [
-    activeGroup,
-    groups,
-    isRelaxed,
-    openHandoffScreen,
-    pickNextGroupAfter,
-    selectedChangeHalves,
+    commitTransactionPatch,
     dispatchGameplayEffect,
-    stagedChange,
-    wallet,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    isRelaxed,
+    pickNextGroupAfter,
+    setMistakesCount,
   ]);
 
   const handleReturnElderlyMoney = useCallback(() => {
-    if (!activeGroup || activeGroup.state !== 'elderly_free') return;
+    const currentTx = getCurrentTransaction();
+    if (!currentTx || !currentTx.selectedGroupId) return;
+    const target = currentTx.groups.find((g) => g.id === currentTx.selectedGroupId);
+    if (!target || target.state !== 'elderly_free') return;
+
     const intent = lifecycleControllerRef.current.dispatch({
       type: 'COLLECT_FARE',
-      groupId: activeGroup.id,
+      groupId: target.id,
       atMs: Date.now(),
     });
     if (!intent.accepted) return;
 
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'RETURN_ELDERLY_MONEY', groupId: activeGroup.id }
-    );
+    const reduced = reduceTransaction(currentTx, {
+      type: 'RETURN_ELDERLY_MONEY',
+      groupId: target.id,
+    });
     if (!reduced.accepted) return;
-    const updatedGroups = reduced.state.groups;
-    setGroups(updatedGroups);
-    setTotalTransactions(reduced.state.totalTransactions);
-    setStagedChange(reduced.state.stagedChange);
-    setSelectedGroupId(pickNextGroupAfter(updatedGroups, activeGroup.id));
+
+    commitTransactionPatch(
+      {
+        ...reduced.state,
+        selectedGroupId: pickNextGroupAfter(reduced.state.groups, target.id),
+      },
+      'fare_collected'
+    );
     dispatchGameplayEffect({
       meter: { type: 'BOTH_DELTA', patience: 12, goodwill: 15 },
       reason: 'elderly_free_ride_returned',
@@ -1327,14 +1499,19 @@ export const App: React.FC = () => {
         soundCue: 'success',
       },
     });
-  }, [activeGroup, dispatchGameplayEffect, groups, pickNextGroupAfter]);
+  }, [
+    commitTransactionPatch,
+    dispatchGameplayEffect,
+    getCurrentTransaction,
+    pickNextGroupAfter,
+  ]);
 
   const handleAddChangeDenom = useCallback(
     (denom: DenomHalves) => {
       if (isPaused) return;
       soundEngine.unlock();
-      const usedCount = stagedChange.filter((d) => d === denom).length;
-      if ((wallet[denom] ?? 0) - usedCount <= 0) return;
+      const currentTx = getCurrentTransaction();
+      if (!currentTx) return;
 
       const intent = lifecycleControllerRef.current.dispatch({
         type: 'STAGE_CHANGE',
@@ -1343,159 +1520,128 @@ export const App: React.FC = () => {
       });
       if (!intent.accepted) return;
 
-      const reduced = reduceTransaction(
-        {
-          groups,
-          wallet,
-          stagedChange,
-          selectedGroupId,
-          totalTransactions,
-          mistakesCount,
-          tornBillsAcceptedCount,
-        },
-        { type: 'STAGE_CHANGE', denom }
-      );
-      if (!reduced.accepted) return;
-
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'change_denomination_selected',
         presentation: { soundCue: denom <= 2 ? 'coin' : 'bill' },
       });
-
-      setStagedChange(reduced.state.stagedChange);
     },
-    [
-      dispatchGameplayEffect,
-      groups,
-      isPaused,
-      mistakesCount,
-      selectedGroupId,
-      stagedChange,
-      tornBillsAcceptedCount,
-      totalTransactions,
-      wallet,
-    ]
+    [dispatchPresentationEffect, getCurrentTransaction, isPaused]
   );
 
   const replaceStagedChange = useCallback(
     (nextStagedChange: DenomHalves[]) => {
-      const clearIntent = lifecycleControllerRef.current.dispatch({
-        type: 'CLEAR_STAGED_CHANGE',
-        atMs: Date.now(),
-      });
-      if (!clearIntent.accepted) return;
+      const currentTx = getCurrentTransaction();
+      if (!currentTx) return;
 
-      for (const denom of nextStagedChange) {
-        const stageIntent = lifecycleControllerRef.current.dispatch({
-          type: 'STAGE_CHANGE',
-          denom,
-          atMs: Date.now(),
-        });
-        if (!stageIntent.accepted) return;
+      // Verify every bill in nextStagedChange exists in the live wallet
+      const counts = new Map<DenomHalves, number>();
+      for (const d of nextStagedChange) {
+        const nextCount = (counts.get(d) ?? 0) + 1;
+        if (nextCount > (currentTx.wallet[d] ?? 0)) return;
+        counts.set(d, nextCount);
       }
-      setStagedChange(nextStagedChange);
+
+      commitTransactionPatch(
+        { stagedChange: nextStagedChange },
+        nextStagedChange.length === 0 ? 'change_cleared' : 'change_staged'
+      );
     },
-    []
+    [commitTransactionPatch, getCurrentTransaction]
   );
 
   // OGRA-032: Free Peer Change Call ("حد معاه فكة؟") powered by Goodwill!
   const handlePeerChangeCall = useCallback(() => {
     if (peerCallCooldownSec > 0 || isPaused) return;
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
-    );
+    const currentTx = getCurrentTransaction();
+    if (!currentTx) return;
+
+    const reduced = reduceTransaction(currentTx, {
+      type: 'BREAK_BILL',
+      includeHalfCoins: route.hasHalfPound,
+    });
     if (!reduced.accepted) {
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'peer_break_unavailable',
         presentation: {
           toastText: 'مفيش ورق كبير يتفك في الدرج دلوقتي!',
-          toastTone: 'warning', toastCategory: 'action', soundCue: 'error',
+          toastTone: 'warning',
+          toastCategory: 'action',
+          soundCue: 'error',
         },
       });
       return;
     }
 
+    const currentGoodwill = lifecycleControllerRef.current.getState().meters.goodwill;
     const successChance =
-      goodwill >= 40 ? 1.0 : Math.min(0.95, 0.55 + goodwill * 0.01);
+      currentGoodwill >= 40 ? 1.0 : Math.min(0.95, 0.55 + currentGoodwill * 0.01);
 
     if (Math.random() <= successChance) {
-      setWallet(reduced.state.wallet);
-      setStagedChange(reduced.state.stagedChange);
+      commitTransactionPatch(
+        { wallet: reduced.state.wallet, stagedChange: reduced.state.stagedChange },
+        'wallet_updated'
+      );
       setPeerCallCooldownSec(18);
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'peer_break_succeeded',
         presentation: {
           toastText: pickRandom(PEER_BREAK_SUCCESS_QUOTES),
-          toastTone: 'goodwill', soundCue: 'coin',
+          toastTone: 'goodwill',
+          soundCue: 'coin',
         },
       });
     } else {
       setPeerCallCooldownSec(10);
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'peer_break_failed',
         presentation: {
           toastText: pickRandom(PEER_BREAK_AWKWARD_QUOTES),
-          toastTone: 'warning', soundCue: 'error',
+          toastTone: 'warning',
+          soundCue: 'error',
         },
       });
     }
   }, [
-    goodwill,
-    groups,
+    commitTransactionPatch,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
     isPaused,
-    mistakesCount,
     peerCallCooldownSec,
     route.hasHalfPound,
-    selectedGroupId,
-    dispatchGameplayEffect,
-    stagedChange,
-    tornBillsAcceptedCount,
-    totalTransactions,
-    wallet,
   ]);
 
   // Driver / Neighboring Microbus Break (-8% patience)
   const handleDriverBreakBill = useCallback(() => {
     if (isPaused) return;
-    const reduced = reduceTransaction(
-      {
-        groups,
-        wallet,
-        stagedChange,
-        selectedGroupId,
-        totalTransactions,
-        mistakesCount,
-        tornBillsAcceptedCount,
-      },
-      { type: 'BREAK_BILL', includeHalfCoins: route.hasHalfPound }
-    );
+    const currentTx = getCurrentTransaction();
+    if (!currentTx) return;
+
+    const reduced = reduceTransaction(currentTx, {
+      type: 'BREAK_BILL',
+      includeHalfCoins: route.hasHalfPound,
+    });
     if (!reduced.accepted) {
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'driver_break_unavailable',
         presentation: {
           toastText: 'مفيش ورق يتفك في الدرج دلوقتي!',
-          toastTone: 'warning', toastCategory: 'action', soundCue: 'error',
+          toastTone: 'warning',
+          toastCategory: 'action',
+          soundCue: 'error',
         },
       });
       return;
     }
 
-    setWallet(reduced.state.wallet);
-    setStagedChange(reduced.state.stagedChange);
+    commitTransactionPatch(
+      { wallet: reduced.state.wallet, stagedChange: reduced.state.stagedChange },
+      'wallet_updated'
+    );
     dispatchGameplayEffect({
       meter: { type: 'PATIENCE_DELTA', amount: -8 },
       reason: 'driver_break_bill',
@@ -1505,25 +1651,20 @@ export const App: React.FC = () => {
         soundCue: 'horn',
       },
     });
-    if (lifecycleControllerRef.current.getState().meters.patience <= 0) {
-      window.setTimeout(() => openHandoffScreen(0), 60);
-    }
   }, [
-    groups,
+    commitTransactionPatch,
+    dispatchGameplayEffect,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
     isPaused,
-    mistakesCount,
-    dispatchGameplayEffect,
     route.hasHalfPound,
-    selectedGroupId,
-    dispatchGameplayEffect,
-    stagedChange,
-    tornBillsAcceptedCount,
-    totalTransactions,
-    wallet,
   ]);
 
   const handleResolveDispute = useCallback(() => {
-    const disputed = groups.find(
+    const currentTx = getCurrentTransaction();
+    if (!currentTx) return;
+
+    const disputed = currentTx.groups.find(
       (g) =>
         g.hasFareDispute &&
         !g.disputeResolved &&
@@ -1531,12 +1672,13 @@ export const App: React.FC = () => {
     );
 
     if (!disputed) {
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'fare_dispute_not_found',
         presentation: {
           toastText: `التعريفة الرسمية: ${formatEGP(route.fareHalves)} جنيه — الخط الساخن 114`,
-          toastTone: 'info', toastCategory: 'action',
+          toastTone: 'info',
+          toastCategory: 'action',
         },
       });
       return;
@@ -1548,14 +1690,14 @@ export const App: React.FC = () => {
       disputed.expectedChangeHalves
     );
 
-    setGroups((prev) =>
-      prev.map((g) =>
+    commitTransactionPatch({
+      groups: currentTx.groups.map((g) =>
         g.id === disputed.id
           ? { ...g, disputeResolved: true, quote: updatedQuote }
           : g
-      )
-    );
-    setSelectedGroupId(disputed.id);
+      ),
+      selectedGroupId: disputed.id,
+    });
     readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
     dispatchGameplayEffect({
       meter: { type: 'PATIENCE_DELTA', amount: 8 },
@@ -1566,7 +1708,14 @@ export const App: React.FC = () => {
         soundCue: 'success',
       },
     });
-  }, [dispatchGameplayEffect, groups, isRelaxed, route.fareHalves]);
+  }, [
+    commitTransactionPatch,
+    dispatchGameplayEffect,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    isRelaxed,
+    route.fareHalves,
+  ]);
 
   const handleToggleCassette = useCallback(() => {
     if (cassetteBlasting) {
@@ -1590,7 +1739,7 @@ export const App: React.FC = () => {
     }
     const nextPlaying = soundEngine.toggleCassette();
     setCassettePlaying(nextPlaying);
-    dispatchGameplayEffect({
+    dispatchPresentationEffect({
       meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
       reason: nextPlaying ? 'cassette_started' : 'cassette_stopped',
       presentation: {
@@ -1598,7 +1747,12 @@ export const App: React.FC = () => {
         toastTone: 'info',
       },
     });
-  }, [cassetteBlasting, dispatchGameplayEffect, profile.muted]);
+  }, [
+    cassetteBlasting,
+    dispatchGameplayEffect,
+    dispatchPresentationEffect,
+    profile.muted,
+  ]);
 
   const handleToggleMute = useCallback(() => {
     setProfile((prev) => {
@@ -1630,52 +1784,77 @@ export const App: React.FC = () => {
   }, []);
 
   const handleAutoPickNext = useCallback(() => {
+    const currentTx = getCurrentTransaction();
+    if (!currentTx) return;
     const next =
-      groups.find(
+      currentTx.groups.find(
         (g) =>
           g.state === 'passing' ||
           g.state === 'elderly_free' ||
           g.state === 'food_gag'
       ) ??
-      groups.find((g) => g.state === 'waiting_change') ??
-      groups.find((g) => g.state === 'sleeping') ??
-      groups.find((g) => g.state === 'self_unpaid');
+      currentTx.groups.find((g) => g.state === 'waiting_change') ??
+      currentTx.groups.find((g) => g.state === 'sleeping') ??
+      currentTx.groups.find((g) => g.state === 'self_unpaid');
 
     if (!next) return;
     if (next.state === 'sleeping') {
       handleSelectSeatGroup(next.id);
     } else {
-      setSelectedGroupId(next.id);
+      commitTransactionPatch({ selectedGroupId: next.id, stagedChange: [] });
       readingGraceMsRef.current = isRelaxed ? 2600 : 1000;
-      setStagedChange([]);
-      dispatchGameplayEffect({
+      dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'next_passenger_selected',
         presentation: { soundCue: 'bill' },
       });
     }
-  }, [dispatchGameplayEffect, groups, handleSelectSeatGroup, isRelaxed]);
+  }, [
+    commitTransactionPatch,
+    dispatchPresentationEffect,
+    getCurrentTransaction,
+    handleSelectSeatGroup,
+    isRelaxed,
+  ]);
 
-  const handleBuyTool = useCallback((tool: ToolUpgrade) => {
-    if (profile.pocketEgp < tool.priceEgp) {
+  const handleBuyTool = useCallback(
+    (tool: ToolUpgrade) => {
+      if (profile.pocketEgp < tool.priceEgp) {
+        dispatchPresentationEffect({
+          meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
+          reason: 'kiosk_purchase_unavailable',
+          presentation: {
+            toastText: 'المصروف مش مكفّي للأداة دي.',
+            toastTone: 'warning',
+            toastCategory: 'action',
+            soundCue: 'error',
+          },
+        });
+        return;
+      }
+      if (tool.repeatable && profile.hasNextRideChangePack) return;
+      if (!tool.repeatable && profile.ownedTools.includes(tool.id)) return;
+      setProfile((prev) =>
+        tool.repeatable
+          ? {
+              ...prev,
+              pocketEgp: prev.pocketEgp - tool.priceEgp,
+              hasNextRideChangePack: true,
+            }
+          : {
+              ...prev,
+              pocketEgp: prev.pocketEgp - tool.priceEgp,
+              ownedTools: [...prev.ownedTools, tool.id],
+            }
+      );
       dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-        reason: 'kiosk_purchase_unavailable',
-        presentation: { toastText: 'المصروف مش مكفّي للأداة دي.', toastTone: 'warning', toastCategory: 'action', soundCue: 'error' },
+        reason: tool.repeatable ? 'kiosk_change_pack_bought' : 'kiosk_tool_bought',
+        presentation: { soundCue: tool.repeatable ? 'coin' : 'success' },
       });
-      return;
-    }
-    if (tool.repeatable && profile.hasNextRideChangePack) return;
-    if (!tool.repeatable && profile.ownedTools.includes(tool.id)) return;
-    setProfile((prev) => tool.repeatable
-      ? { ...prev, pocketEgp: prev.pocketEgp - tool.priceEgp, hasNextRideChangePack: true }
-      : { ...prev, pocketEgp: prev.pocketEgp - tool.priceEgp, ownedTools: [...prev.ownedTools, tool.id] });
-    dispatchPresentationEffect({
-      meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
-      reason: tool.repeatable ? 'kiosk_change_pack_bought' : 'kiosk_tool_bought',
-      presentation: { soundCue: tool.repeatable ? 'coin' : 'success' },
-    });
-  }, [dispatchPresentationEffect, profile]);
+    },
+    [dispatchPresentationEffect, profile]
+  );
 
   const openKioskFrom = (from: ScreenState) => {
     setKioskReturnScreen(from);
@@ -1693,7 +1872,10 @@ export const App: React.FC = () => {
         onResetProfile={() => {
           const fresh = resetProfile();
           setProfile(fresh);
-          setGoodwill(fresh.goodwill);
+          lifecycleControllerRef.current.dispatch({
+            type: 'RESET_SESSION',
+            atMs: Date.now(),
+          });
         }}
       />
     );
@@ -1729,11 +1911,12 @@ export const App: React.FC = () => {
           });
           if (!lifecycleResult.accepted) return;
 
+          const currentTx = getCurrentTransaction();
           const next =
-            groups.find((g) => g.state === 'self_unpaid') ??
-            groups.find((g) => g.state === 'waiting_change') ??
-            groups.find((g) => g.state === 'sleeping') ??
-            groups.find((g) => g.state === 'passing' || g.state === 'idle');
+            currentTx?.groups.find((g) => g.state === 'self_unpaid') ??
+            currentTx?.groups.find((g) => g.state === 'waiting_change') ??
+            currentTx?.groups.find((g) => g.state === 'sleeping') ??
+            currentTx?.groups.find((g) => g.state === 'passing' || g.state === 'idle');
           if (
             next &&
             (next.state === 'passing' ||
@@ -1846,7 +2029,7 @@ export const App: React.FC = () => {
               onResolveFoodGag={handleResolveFoodGag}
               onApplyNotebookSuggestion={() => {
                 if (!notebookSuggestedBills) return;
-                dispatchGameplayEffect({
+                dispatchPresentationEffect({
                   meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
                   reason: 'notebook_change_suggestion_applied',
                   presentation: { soundCue: 'coin' },

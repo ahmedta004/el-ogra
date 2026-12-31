@@ -159,4 +159,63 @@ describe('transactionReducer characterization', () => {
     expect(reduced.state.wallet[2]).toBe(8);
     expect(reduced.state.wallet[1]).toBe(6);
   });
+
+  it('records torn bills and mistakes on HOLD_FOR_CHANGE without double-counting on settle', () => {
+    const initial = state({
+      groups: [group({ isTorn: true, tornResolved: false, billCollected: false })],
+    });
+
+    const held = reduceTransaction(initial, {
+      type: 'HOLD_FOR_CHANGE',
+      groupId: 'g1',
+      waitMs: 55_000,
+    });
+
+    expect(held.accepted).toBe(true);
+    expect(held.effect.acceptedUnresolvedTorn).toBe(true);
+    expect(held.state.tornBillsAcceptedCount).toBe(1);
+    expect(held.state.mistakesCount).toBe(1);
+    expect(held.state.groups[0]).toMatchObject({
+      state: 'waiting_change',
+      billCollected: true,
+    });
+
+    const settled = reduceTransaction(
+      { ...held.state, stagedChange: [1, 2, 2] },
+      { type: 'SETTLE_TRANSACTION', groupId: 'g1', selectedChangeHalves: 5 }
+    );
+
+    expect(settled.accepted).toBe(true);
+    expect(settled.effect.acceptedUnresolvedTorn).toBe(false);
+    expect(settled.state.tornBillsAcceptedCount).toBe(1);
+    expect(settled.state.mistakesCount).toBe(1);
+    expect(settled.state.groups[0]).toMatchObject({ state: 'settled', billCollected: true });
+  });
+
+  it('preserves broken wallet denominations across sequential BREAK_BILL and COLLECT_SELF_FARE', () => {
+    const initial = state({
+      wallet: wallet({ 20: 1 }),
+      groups: [group({ id: 'self', isSelfSeat: true, state: 'self_unpaid', bills: [] })],
+      selectedGroupId: 'self',
+    });
+
+    const broken = reduceTransaction(initial, {
+      type: 'BREAK_BILL',
+      includeHalfCoins: true,
+    });
+    expect(broken.accepted).toBe(true);
+    expect(broken.state.wallet[20]).toBe(0);
+    expect(broken.state.wallet[10]).toBe(1);
+
+    const selfPaid = reduceTransaction(broken.state, {
+      type: 'COLLECT_SELF_FARE',
+      groupId: 'self',
+      bills: [10],
+    });
+    expect(selfPaid.accepted).toBe(true);
+    expect(selfPaid.state.wallet[20]).toBe(0);
+    expect(selfPaid.state.wallet[10]).toBe(2);
+    expect(selfPaid.state.wallet[2]).toBe(8);
+    expect(selfPaid.state.wallet[1]).toBe(6);
+  });
 });
