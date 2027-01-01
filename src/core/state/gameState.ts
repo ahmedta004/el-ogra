@@ -1,9 +1,10 @@
 import type { GameCommandType } from '../commands/gameCommands';
 import type { EventEnvelope } from '../events/gameEvents';
 import type { DenomHalves, SeatGroup, Wallet } from '../../types/game';
+import type { TripRandomState } from '../../engine/rng/seededRng';
 import type { GameMeters } from '../effects/meterEffects';
 
-export const CORE_STATE_VERSION = 2 as const;
+export const CORE_STATE_VERSION = 3 as const;
 export const MAX_EVENT_LOG_LENGTH = 100;
 
 /** Authoritative lifecycle phase. Kiosk and other presentation overlays remain in the UI. */
@@ -38,6 +39,8 @@ export interface GameState {
   version: typeof CORE_STATE_VERSION;
   phase: GamePhase;
   trip: CoreTripState | null;
+  /** Separate from immutable trip identity: RNG draws must not restart timers. */
+  randomness: TripRandomState | null;
   transaction: TransactionState | null;
   meters: GameMeters;
   sequence: number;
@@ -49,6 +52,7 @@ export const createInitialGameState = (): GameState => ({
   version: CORE_STATE_VERSION,
   phase: 'routes',
   trip: null,
+  randomness: null,
   transaction: null,
   meters: { patience: 100, goodwill: 25 },
   sequence: 0,

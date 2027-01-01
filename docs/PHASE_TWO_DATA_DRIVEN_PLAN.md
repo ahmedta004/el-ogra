@@ -13,8 +13,8 @@
 | Slice | Status | Evidence |
 |---|---|---|
 | Phase Two analysis and architecture | Complete | Repository reviewed at the merged Phase One baseline |
-| Phase 2.0 contract freeze | Implemented and verified; user review pending | [Contract freeze](PHASE_TWO_CONTRACT_FREEZE.md), [execution ledger](PHASE_TWO_STATUS.md) |
-| Phase 2.1 seeded randomness and clock | Not started | Not authorized or implemented in Phase 2.0 |
+| Phase 2.0 contract freeze | Implemented, verified, reviewed; merge pending | [Contract freeze](PHASE_TWO_CONTRACT_FREEZE.md), [execution ledger](PHASE_TWO_STATUS.md) |
+| Phase 2.1 seeded randomness and clock | Implemented; local and remote CI gates passed, review pending | [Seeded RNG and clock contract](PHASE_TWO_SEEDED_RNG_CLOCK.md) |
 | Phase 2.2 content registry and validation | Not started | Not authorized or implemented in Phase 2.0 |
 | Phase 2.3 typed effect bundles | Not started | Not authorized or implemented in Phase 2.0 |
 | Phase 2.4 encounter runtime | Not started | Not authorized or implemented in Phase 2.0 |
@@ -244,16 +244,16 @@ Phase Two introduces a seed service and an engine clock interface.
 ```ts
 export interface RandomSource {
   next(): number;
-  fork(namespace: string): RandomSource;
-  snapshot(): unknown;
 }
 
 export interface GameClock {
   now(): number;
+  after(delayMs: number, callback: () => void): () => void;
+  every(intervalMs: number, callback: () => void): () => void;
 }
 ```
 
-`generateTrip`, quote selection, event selection, and probability checks receive a `RandomSource`. `Math.random()` remains only in a temporary compatibility adapter and is forbidden in new domain code. The trip seed is already present in `CoreTripState` and becomes the root of all encounter and content randomness.
+`generateTrip`, quote selection, event selection, and probability checks receive a `RandomSource`. `Math.random()` remains only in existing audio waveform generation and never feeds domain randomness. Phase 2.1 uses declared versioned generation/encounter/dialogue streams derived from `CoreTripState.seed`, controller-owned serializable cursors, and a narrow `RandomSource.next()` consumer port. See [implementation contract](PHASE_TWO_SEEDED_RNG_CLOCK.md).
 
 ## 4. Content registry and chapter model
 
