@@ -19,7 +19,7 @@
 A checked box indicates implementation and verification have completed for that slice, **not permission to advance or merge**. Approval is recorded separately. Every future session begins here, inspects the actual baseline/branch/CI, and updates this ledger before handoff.
 
 - [x] **2.0 Contract freeze and characterization** — implemented, locally verified and GitHub CI green on the test-bearing commit; user reviewed; merge authorization pending.
-- [ ] **2.1 Seeded randomness and engine clock** — implemented on a branch stacked on the reviewed Phase 2.0 head; full local verification passed; remote CI and user review pending.
+- [x] **2.1 Seeded randomness and engine clock** — implemented on a branch stacked on the reviewed Phase 2.0 head; all local gates and three GitHub CI jobs passed on the test-bearing commit; user review and merge authorization pending.
 - [ ] **2.2 Content registry and validation** — not started.
 - [ ] **2.3 Typed effect bundles** — not started.
 - [ ] **2.4 Encounter runtime** — not started.
@@ -93,7 +93,10 @@ Local browser fallback: managed environment's Playwright binary download was blo
   - Frozen original 57 snapshot entries unchanged; 640 additional seeded route cases generated twice, all passed.
   - Runtime audit: direct Date.now only in the game clock adapter, direct Math.random only in unchanged audio waveform synthesis. No changes to transaction/effect rules, routes, profile, production entry, assets, dependencies or CI configuration.
   - Local browser used the same temporary Chromium fallback recorded in §3; GitHub CI uses standard Playwright installation.
-  - git diff --check passed. Remote verification is linked from the stacked PR; check the live checks against its exact head before approval.
+  - git diff --check passed.
+- **Review PR:** [#4 (draft)](https://github.com/ahmedta004/el-ogra/pull/4), stacked on #3's exact reviewed head.
+- **Test-bearing commit:** `ef81caf1d0d9944f249f751cfcf86f8fa094add7`.
+- **GitHub CI:** [Gameplay CI #53074606621](https://github.com/ahmedta004/el-ogra/actions/runs/53074606621), all 3 jobs succeeded (Ubuntu core, Windows core, standard Chromium browser E2E) on that exact commit. This subsequent ledger/plan-only update preserves the tested runtime and test trees; consult [live PR #4 checks](https://github.com/ahmedta004/el-ogra/pull/4/checks) for the final head before merging.
 - Phase 2.1 review/merge: pending. No Phase 2.2 implementation.
 
 **Next allowed action after current gates:** user reviews Phase 2.1 and explicitly authorizes merging the stacked Phase 2.0 and 2.1 changes in order. After merge verify main and rebase/retarget if needed. Do not start 2.2 until this gate is cleared. Each subsequent session begins with ledger and freeze, exact commit, clean worktree, current CI, explicit scope/invariants, and dedicated PR. Keep characterization tests unchanged except reviewed compatibility adaptations; any intentional balance/content change requires a separate approved decision and evidence.
