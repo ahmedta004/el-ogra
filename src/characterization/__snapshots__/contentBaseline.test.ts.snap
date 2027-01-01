@@ -1,0 +1,930 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 2 breakdown with and without half coins > half coins false 1`] = `
+[
+  1,
+  1,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 2 breakdown with and without half coins > half coins true 1`] = `
+[
+  1,
+  1,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 10 breakdown with and without half coins > half coins false 1`] = `
+[
+  2,
+  2,
+  2,
+  2,
+  2,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 10 breakdown with and without half coins > half coins true 1`] = `
+[
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 20 breakdown with and without half coins > half coins false 1`] = `
+[
+  10,
+  2,
+  2,
+  2,
+  2,
+  2,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 20 breakdown with and without half coins > half coins true 1`] = `
+[
+  10,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 40 breakdown with and without half coins > half coins false 1`] = `
+[
+  20,
+  10,
+  2,
+  2,
+  2,
+  2,
+  2,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 40 breakdown with and without half coins > half coins true 1`] = `
+[
+  20,
+  10,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 100 breakdown with and without half coins > half coins false 1`] = `
+[
+  40,
+  40,
+  10,
+  10,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 100 breakdown with and without half coins > half coins true 1`] = `
+[
+  40,
+  40,
+  10,
+  10,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 200 breakdown with and without half coins > half coins false 1`] = `
+[
+  100,
+  40,
+  40,
+  10,
+  10,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 200 breakdown with and without half coins > half coins true 1`] = `
+[
+  100,
+  40,
+  40,
+  10,
+  10,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 400 breakdown with and without half coins > half coins false 1`] = `
+[
+  200,
+  100,
+  40,
+  40,
+  20,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes denomination 400 breakdown with and without half coins > half coins true 1`] = `
+[
+  200,
+  100,
+  40,
+  40,
+  20,
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes every exported encounter dialogue pool and both waiting templates 1`] = `
+{
+  "bump": [
+    "حاسب مطب يا أسطى!! السبحة طارت!",
+    "يا ساتر على المطب! امسك الفكة لتقع تحت الكرسي!",
+    "مطب مفاجئ! الكل يمسك الكراسي!",
+  ],
+  "cassetteBlast": [
+    "🔊 الأسطى علّى المهرجانات على الآخر! وطّي الكاسيت عشان تسمع الركاب!",
+    "🔊 الكاسيت هزّ العربية! دوس «وطّي الكاسيت» قبل ما تتلخبط في الفكة!",
+  ],
+  "cassetteOff": [
+    "«وطّي الكاسيت شوية يا أسطى مش سامعين الفكة!» 📻",
+    "«اقفل المهرجانات دي نعرف نركّز في النص جنيه!» 🔇",
+  ],
+  "cassetteOn": [
+    "«علّي الكاسيت يا أسطى، الميكروباص رجعله الروح!» 🎵",
+  ],
+  "driverBreak": [
+    "إنت فاكرني بنك مركزي؟ خد فكة بسرعة!",
+    "مد إيدك للميكروباص اللي جنبنا في الإشارة هات فكة!",
+    "فكّيتلك أهو بس خف شوية على الدرج!",
+    "أهي فكة من السواق اللي جنبنا قبل ما الإشارة تفتح!",
+  ],
+  "elderly": [
+    "الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛",
+    "الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛",
+  ],
+  "extraSeat": [
+    "الأسطى وقّف فجأة: «خدو بس يا رجالة! وسّعوله على الكنبة (كرسي #15)!» 🚐",
+  ],
+  "food": [
+    "راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟",
+  ],
+  "peerFailure": [
+    "محدش رد… كله بصّ في الموبايل! جرّب تفك في الإشارة أو كسب الجدعنة 😅",
+    "«والله معيش فكة يا كابتن!» — استنى شوية قبل ما تسأل تاني.",
+  ],
+  "peerSuccess": [
+    "راكب جدع من الكنبة: «هات يا هندسة معايا فكة، أهي!» 🤝",
+    "الحاج اللي جنبك: «ولا يهمك يا ابني، فكّلك من عندي أهو!» 🪙",
+    "أهل الخط: «أنت راجل جدع، خد الفكة أهي من غير ما تزعّل الأسطى!» ✨",
+  ],
+  "tornAccept": [
+    "🤨 الأسطى بصّ في المراية: «استنى يا هندسة! الورقة اللي خدتها دي مقطوعة وملزوقة ببلاستر؟! هجيب بيها جاز لمين؟!»",
+    "😠 الأسطى في المراية: «يا نهار أبيض! أنت أخدت ورقة نصّين وملزوقة بسولوتيب يا سامي؟! خلّي بالك!»",
+    "😤 الأسطى قفشك في المراية: «إيه الورقة المقطوعة اللي دخلت الدرج دي؟! البنزينة مش هتاخدها مني!»",
+  ],
+  "tornHandoff": [
+    "إيه الورقة المقطوعة دي، هجيب بيها جاز لمين؟!",
+    "يا سلام! جايبلي ورقة ملزوقة ببلاستر في جرد الأجرة؟!",
+  ],
+  "tornReject": [
+    "🦅 عينك صقر يا هندسة! «معلش والله ما خدتش بالي إنها ملزوقة ببلاستر، خد غيرها سليمة أهو!»",
+    "🦅 قفشتها! «حقك عليا يا كابتن، دي كانت ملزوقة ببلاستر جروح فعلاً 😂 اتفضل ورقة جديدة طازة!»",
+    "🦅 برافو! «تمام يا باشا، غيرتهالك بورقة سليمة من غير قطع ولا لزق أهو!»",
+  ],
+  "waiting": [
+    "فين الـ 1.5 ج بتوع الـ 20 يا باشا؟!",
+    "يا هندسة بقالي ساعة مستني الـ 1.5 ج من 20!",
+  ],
+  "wakeFirst": [
+    "يا أستاذ… يا كابتن! صحّيه تاني لسه فاصل بالسماعات! 😴",
+    "هزّه تاني، ده غرقان في النوم من بعد الامتحان!",
+  ],
+  "wakeSecond": [
+    "صباح الخير! آه معلش نسيت الأجرة، اتفضل أهو.",
+    "إيه إحنا وصلنا؟! لا لسه، خد الأجرة يا باشا!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > freezes kiosk inventory metadata and price/ownership categories 1`] = `
+[
+  {
+    "badge": "أداة دائمة",
+    "description": "بتظهرلك الباقي المطلوب بالظبط (بالمليم والنص جنيه) على شاشة خضرا صغيرة في صينية التحصيل.",
+    "icon": "🧮",
+    "id": "casio_calculator",
+    "name": "آلة حاسبة Casio fx-991EX",
+    "priceEgp": 30,
+    "subtitle": "معاك من امتحان الاستاتيكا!",
+  },
+  {
+    "badge": "أداة دائمة",
+    "description": "بينبّهك قبل الجرد لو نسيت تدفع أجرة نفسك (#3)، وبيديك زرار «💡 جهّز الفكة» يرتّبلك أنسب فئات من الدرج!",
+    "icon": "📓",
+    "id": "conductor_notebook",
+    "name": "دفتر التبّاع الصغير",
+    "priceEgp": 25,
+    "subtitle": "ينبّهك لكرسيك + يقترح الفكة",
+  },
+  {
+    "badge": "أداة دائمة",
+    "description": "بتمسك الفكة كويس على حجرك فتمنع سقوط أي عملات تحت الكرسي القلاب وقت المطبات المفاجئة.",
+    "icon": "💼",
+    "id": "money_pouch",
+    "name": "حافظة الفلوس (سوستة)",
+    "priceEgp": 35,
+    "subtitle": "أمان ضد مطبات الدائري!",
+  },
+  {
+    "badge": "للمشوار الجاي",
+    "description": "تبدأ المشوار الجاي بـ ٦ أنصاص + ٨ جنيهات فضة + ٣ خمسات زيادة في الدرج تحل أي أزمة فكة!",
+    "icon": "🪙",
+    "id": "kiosk_change_pack",
+    "name": "كيس فكة من كشك عم صابر",
+    "priceEgp": 15,
+    "repeatable": true,
+    "subtitle": "فكة نصاص وجنيهات وخمسات جاهزة",
+  },
+]
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > preserves quote selection boundaries, including payment and torn-note branches > quote branches at 0 1`] = `
+{
+  "reads": 4,
+  "value": [
+    "واحد من العشرة، خالصين يا هندسة!",
+    "اتنين من الخمسين والباقي هنا يا هندسة",
+    "تلاتة مقفولين بـ 25 جنيه أهو يا كابتن.",
+    "أربعة من الـ 60 جنيه والباقي هنا لو سمحت.",
+    "واحد من العشرين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!",
+    "يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!",
+    "الملصق أهو يا أستاذ، ده خط 12.5 جنيه والشكاوى على 114!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > preserves quote selection boundaries, including payment and torn-note branches > quote branches at 0.5 1`] = `
+{
+  "reads": 4,
+  "value": [
+    "دول واحد مقفولين أهو، تسلم إيدك.",
+    "وصّل اتنين من الخمسين دي للأسطى وهات الباقي",
+    "تلاتة مقفولين بـ 25 جنيه أهو يا كابتن.",
+    "أربعة من الـ 60 جنيه والباقي هنا لو سمحت.",
+    "وصّل واحد من العشرين دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!",
+    "يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!",
+    "الملصق أهو يا أستاذ، ده خط 12.5 جنيه والشكاوى على 114!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > preserves quote selection boundaries, including payment and torn-note branches > quote branches at 0.25 1`] = `
+{
+  "reads": 4,
+  "value": [
+    "واحد من العشرة، خالصين يا هندسة!",
+    "اتنين من الخمسين ومعلش ممعيش فكة",
+    "تلاتة مقفولين بـ 25 جنيه أهو يا كابتن.",
+    "أربعة من الـ 60 جنيه والباقي هنا لو سمحت.",
+    "واحد من العشرين ومعلش ممعيش فكة… خدها بسرعة بس هي سليمة والله!",
+    "يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!",
+    "الملصق أهو يا أستاذ، ده خط 12.5 جنيه والشكاوى على 114!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > preserves quote selection boundaries, including payment and torn-note branches > quote branches at 0.75 1`] = `
+{
+  "reads": 4,
+  "value": [
+    "اتفضل يا باشا، واحد أجرة مظبوطة من غير باقي.",
+    "أجرة اتنين من الخمسين يا كابتن، بس متنساش الباقي",
+    "تلاتة مقفولين بـ 25 جنيه أهو يا كابتن.",
+    "أربعة من الـ 60 جنيه والباقي هنا لو سمحت.",
+    "أجرة واحد من العشرين يا كابتن، بس متنساش الباقي",
+    "يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!",
+    "الملصق أهو يا أستاذ، ده خط 12.5 جنيه والشكاوى على 114!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 dialogue and tool definition contracts > preserves quote selection boundaries, including payment and torn-note branches > quote branches at 0.999999 1`] = `
+{
+  "reads": 4,
+  "value": [
+    "اتفضل يا باشا، واحد أجرة مظبوطة من غير باقي.",
+    "أجرة اتنين من الخمسين يا كابتن، بس متنساش الباقي",
+    "تلاتة مقفولين بـ 25 جنيه أهو يا كابتن.",
+    "أربعة من الـ 60 جنيه والباقي هنا لو سمحت.",
+    "أجرة واحد من العشرين يا كابتن، بس متنساش الباقي",
+    "يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!",
+    "الملصق أهو يا أستاذ، ده خط 12.5 جنيه والشكاوى على 114!",
+  ],
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records 'high' random tape, call count, roles, bills and dialogue > high 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":31,"groupFareHalves":31,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (15.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":31,"expectedChangeHalves":369,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-7","seats":[7],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[8],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 13.5 جنيه؟!"}",
+    "{"id":"grp-9","seats":[9],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-10","seats":[10],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-11","seats":[11],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-12","seats":[12],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-13","seats":[13],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-14","seats":[14],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  ],
+  "reads": 67,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records 'low' random tape, call count, roles, bills and dialogue > low 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من العشرين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":31,"expectedChangeHalves":69,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":31,"groupFareHalves":31,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (15.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":31,"expectedChangeHalves":69,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":31,"expectedChangeHalves":69,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-7","seats":[7,8,9,10],"peopleCount":4,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":124,"expectedChangeHalves":76,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أربعة من المية والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-8","seats":[11,12,13,14],"peopleCount":4,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":124,"expectedChangeHalves":76,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 13.5 جنيه؟!"}",
+  ],
+  "reads": 33,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records 'middle' random tape, call count, roles, bills and dialogue > middle 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":31,"expectedChangeHalves":169,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":31,"expectedChangeHalves":169,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":31,"groupFareHalves":31,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (15.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":31,"expectedChangeHalves":169,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":31,"expectedChangeHalves":69,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من الخمسين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[7,8],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":62,"expectedChangeHalves":138,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!"}",
+    "{"id":"grp-8","seats":[9,10],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":62,"expectedChangeHalves":138,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-9","seats":[11,12],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":62,"expectedChangeHalves":138,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 13.5 جنيه؟!"}",
+    "{"id":"grp-10","seats":[13,14],"peopleCount":2,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":62,"expectedChangeHalves":138,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+  ],
+  "reads": 44,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records 'mixed' random tape, call count, roles, bills and dialogue > mixed 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":31,"groupFareHalves":31,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (15.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":31,"expectedChangeHalves":169,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المية يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-5","seats":[5,6],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":62,"expectedChangeHalves":38,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 13.5 جنيه؟!"}",
+    "{"id":"grp-6","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[100,20],"billHalves":120,"groupFareHalves":93,"expectedChangeHalves":27,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الـ 60 جنيه والباقي هنا لو سمحت."}",
+    "{"id":"grp-7","seats":[10],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":31,"expectedChangeHalves":169,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-8","seats":[11,12],"peopleCount":2,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":62,"expectedChangeHalves":38,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة اتنين من الخمسين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-9","seats":[13,14],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":62,"expectedChangeHalves":38,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+  ],
+  "reads": 36,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records the extra passenger factory at roll 0.01 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":31,"expectedChangeHalves":9,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! واحد من العشرين والباقي هنا يا هندسة"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records the extra passenger factory at roll 0.5 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":31,"expectedChangeHalves":69,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! وصّل واحد من الخمسين دي للأسطى وهات الباقي"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > aqaleem-15-5 generation > records the extra passenger factory at roll 0.99 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":31,"expectedChangeHalves":369,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records 'high' random tape, call count, roles, bills and dialogue > high 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":25,"groupFareHalves":25,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (12.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":25,"expectedChangeHalves":375,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!"}",
+    "{"id":"grp-7","seats":[7],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[8],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-9","seats":[9],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-10","seats":[10],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-11","seats":[11],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-12","seats":[12],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-13","seats":[13],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-14","seats":[14],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  ],
+  "reads": 69,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records 'low' random tape, call count, roles, bills and dialogue > low 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1,2],"peopleCount":2,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":50,"expectedChangeHalves":50,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":25,"groupFareHalves":25,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (12.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-3","seats":[4,5,6],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":75,"expectedChangeHalves":25,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-4","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":75,"expectedChangeHalves":25,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-5","seats":[10],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":25,"expectedChangeHalves":75,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-6","seats":[11,12,13],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":75,"expectedChangeHalves":25,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!"}",
+    "{"id":"grp-7","seats":[14],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+  ],
+  "reads": 31,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records 'middle' random tape, call count, roles, bills and dialogue > middle 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":25,"groupFareHalves":25,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (12.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4,5],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":50,"expectedChangeHalves":150,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-5","seats":[6],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":25,"expectedChangeHalves":75,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من الخمسين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-6","seats":[7,8],"peopleCount":2,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":50,"expectedChangeHalves":150,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[9,10],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":50,"expectedChangeHalves":150,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!"}",
+    "{"id":"grp-8","seats":[11,12],"peopleCount":2,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":50,"expectedChangeHalves":150,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-9","seats":[13,14],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":50,"expectedChangeHalves":150,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!"}",
+  ],
+  "reads": 41,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records 'mixed' random tape, call count, roles, bills and dialogue > mixed 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":25,"groupFareHalves":25,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (12.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4,5,6],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":75,"expectedChangeHalves":25,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 10.5 جنيه؟!"}",
+    "{"id":"grp-5","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":75,"expectedChangeHalves":325,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من المتين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-6","seats":[10],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":25,"expectedChangeHalves":175,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[11,12],"peopleCount":2,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":50,"expectedChangeHalves":50,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة اتنين من الخمسين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[13,14],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":50,"expectedChangeHalves":50,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+  ],
+  "reads": 36,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records the extra passenger factory at roll 0.01 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":25,"expectedChangeHalves":15,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! واحد من العشرين والباقي هنا يا هندسة"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records the extra passenger factory at roll 0.5 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":25,"expectedChangeHalves":75,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! وصّل واحد من الخمسين دي للأسطى وهات الباقي"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > balad-12-5 generation > records the extra passenger factory at roll 0.99 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":25,"expectedChangeHalves":375,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > freezes all five route definitions, their order and unknown-ID fallback > route definitions including copy, flags, chance, pace and reward 1`] = `
+[
+  {
+    "arrivalIntervalMs": 3600,
+    "baseRewardEgp": 25,
+    "bigBillWeight": 0.18,
+    "cassetteComboEnabled": false,
+    "description": "أجرة ٧ جنيه، ورق نضيف، فكة متاحة، وراكب واحد نايم بالسماعة.",
+    "difficultyLabel": "تسخين 🌱",
+    "difficultyTone": "easy",
+    "driverName": "الأسطى سعيد",
+    "driverSticker": "يا بركة دعاء الوالدين",
+    "droppedCoinEnabled": false,
+    "examStory": "تسخين قبل الامتحانات — طريق سريع وأجرة لطيفة تتعلم فيها الكرسي اللي ورا السواق!",
+    "extraPassengerEnabled": false,
+    "fareDisputeEnabled": false,
+    "fareHalves": 14,
+    "foodGagEnabled": false,
+    "generosityEnabled": false,
+    "hasHalfPound": false,
+    "id": "service-7",
+    "name": "سرفيس الجامعة",
+    "order": 1,
+    "patienceDrainPerSec": 0.16,
+    "sleeperCount": 1,
+    "speedBumpCount": 1,
+    "subtitle": "جامعة القاهرة ← الدقي",
+    "tornChance": 0.06,
+  },
+  {
+    "arrivalIntervalMs": 3300,
+    "baseRewardEgp": 35,
+    "bigBillWeight": 0.34,
+    "cassetteComboEnabled": true,
+    "description": "فكة 0.50 جنيه + ورقة مقطوعة + جدال على التعريفة (ملصق 114) + كاسيت الأسطى!",
+    "difficultyLabel": "الأساسي ⭐",
+    "difficultyTone": "medium",
+    "driverName": "الأسطى عبده كاسيت",
+    "driverSticker": "العين صابتني ورب العرش نجاني",
+    "droppedCoinEnabled": true,
+    "examStory": "طالع من امتحان استاتيكا دماغك بتلف… ولبست في خط النص جنيه الرسمي (١٢.٥ ج)!",
+    "extraPassengerEnabled": false,
+    "fareDisputeEnabled": true,
+    "fareHalves": 25,
+    "foodGagEnabled": false,
+    "generosityEnabled": true,
+    "hasHalfPound": true,
+    "id": "balad-12-5",
+    "name": "خط البلد / الموقف",
+    "order": 2,
+    "patienceDrainPerSec": 0.24,
+    "sleeperCount": 1,
+    "speedBumpCount": 2,
+    "subtitle": "بعد امتحان الاستاتيكا ← وسط البلد",
+    "tornChance": 0.15,
+  },
+  {
+    "arrivalIntervalMs": 3000,
+    "baseRewardEgp": 45,
+    "bigBillWeight": 0.48,
+    "cassetteComboEnabled": true,
+    "description": "أزمة الجنيه الفضة + «خدو بس!» (راكب 15) + إفيه «اتفضل!» + مطب يوقّع فلوس تحت الكرسي.",
+    "difficultyLabel": "زحمة وذروة 🔥",
+    "difficultyTone": "hard",
+    "driverName": "الأسطى رضا طيّارة",
+    "driverSticker": "ما شاء الله • اوعى تقرّب",
+    "droppedCoinEnabled": true,
+    "examStory": "أجرة ٩ جنيه يعني كل الميكروباص بيبعت عشرات ومستني الجنيه الفضة… والأسطى بيحشر نفر رقم ١٥!",
+    "extraPassengerEnabled": true,
+    "fareDisputeEnabled": true,
+    "fareHalves": 18,
+    "foodGagEnabled": true,
+    "generosityEnabled": true,
+    "hasHalfPound": false,
+    "id": "ramses-9",
+    "name": "خط رمسيس (كابوس الـ ٩ ج)",
+    "order": 3,
+    "patienceDrainPerSec": 0.32,
+    "sleeperCount": 1,
+    "speedBumpCount": 2,
+    "subtitle": "بعد الرسم الهندسي ← ميدان رمسيس",
+    "tornChance": 0.16,
+  },
+  {
+    "arrivalIntervalMs": 2800,
+    "baseRewardEgp": 55,
+    "bigBillWeight": 0.58,
+    "cassetteComboEnabled": true,
+    "description": "أجرة 15.5 ج بمجموعات كبيرة، كاسيت مهرجانات، ورق مقطوع، ونفر زيادة على الكنبة!",
+    "difficultyLabel": "حساب تقيل 🧠",
+    "difficultyTone": "very_hard",
+    "driverName": "الأسطى شحاتة",
+    "driverSticker": "رزقك على الله • سيبها على الله",
+    "droppedCoinEnabled": true,
+    "examStory": "مجموعات ٣ و٤ ركاب مع بعض، أجرة ١٥.٥ جنيه، نايمين بالسماعة، وموقف الحاج الشهم!",
+    "extraPassengerEnabled": true,
+    "fareDisputeEnabled": true,
+    "fareHalves": 31,
+    "foodGagEnabled": true,
+    "generosityEnabled": true,
+    "hasHalfPound": true,
+    "id": "aqaleem-15-5",
+    "name": "خط الأقاليم",
+    "order": 4,
+    "patienceDrainPerSec": 0.42,
+    "sleeperCount": 2,
+    "speedBumpCount": 3,
+    "subtitle": "بعد الفيزياء ← عبود / بنها",
+    "tornChance": 0.19,
+  },
+  {
+    "arrivalIntervalMs": 2500,
+    "baseRewardEgp": 75,
+    "bigBillWeight": 0.72,
+    "cassetteComboEnabled": true,
+    "description": "أجرة 22.5 ج + متينات + مطبات وفلاش + مهرجانات + خدو بس + ورق مقطوع!",
+    "difficultyLabel": "كابوس التبّاع 💀",
+    "difficultyTone": "nightmare",
+    "driverName": "الأسطى حنفي تيربو",
+    "driverSticker": "الحلوة ماشية بنور الله",
+    "droppedCoinEnabled": true,
+    "examStory": "فاينال الترم كله! ورق بـ ٢٠٠، سواق خلقه ضيق، وكل كومبوهات الميكروباص في مشوار واحد!",
+    "extraPassengerEnabled": true,
+    "fareDisputeEnabled": true,
+    "fareHalves": 45,
+    "foodGagEnabled": true,
+    "generosityEnabled": true,
+    "hasHalfPound": true,
+    "id": "vip-22-5",
+    "name": "خط سفر VIP (الدائري)",
+    "order": 5,
+    "patienceDrainPerSec": 0.55,
+    "sleeperCount": 2,
+    "speedBumpCount": 3,
+    "subtitle": "آخر يوم امتحانات ← السلام / السويس",
+    "tornChance": 0.22,
+  },
+]
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records 'high' random tape, call count, roles, bills and dialogue > high 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"idle","bills":[20],"billHalves":20,"groupFareHalves":18,"expectedChangeHalves":2,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":18,"groupFareHalves":18,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (9 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 7 جنيه؟!"}",
+    "{"id":"grp-7","seats":[7],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[8],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-9","seats":[9],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-10","seats":[10],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-11","seats":[11],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-12","seats":[12],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-13","seats":[13],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-14","seats":[14],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  ],
+  "reads": 69,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records 'low' random tape, call count, roles, bills and dialogue > low 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":18,"expectedChangeHalves":82,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":18,"expectedChangeHalves":82,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":18,"groupFareHalves":18,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (9 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[20],"billHalves":20,"groupFareHalves":18,"expectedChangeHalves":2,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-5","seats":[5,6],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":36,"expectedChangeHalves":64,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-6","seats":[7,8,9,10],"peopleCount":4,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":72,"expectedChangeHalves":28,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 7 جنيه؟!"}",
+    "{"id":"grp-7","seats":[11,12,13,14],"peopleCount":4,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":72,"expectedChangeHalves":28,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أربعة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+  ],
+  "reads": 30,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records 'middle' random tape, call count, roles, bills and dialogue > middle 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"idle","bills":[20],"billHalves":20,"groupFareHalves":18,"expectedChangeHalves":2,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":18,"groupFareHalves":18,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (9 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4,5],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-5","seats":[6],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-6","seats":[7,8],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[9,10],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!"}",
+    "{"id":"grp-8","seats":[11,12],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-9","seats":[13,14],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 7 جنيه؟!"}",
+  ],
+  "reads": 41,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records 'mixed' random tape, call count, roles, bills and dialogue > mixed 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"idle","bills":[20],"billHalves":20,"groupFareHalves":18,"expectedChangeHalves":2,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":18,"expectedChangeHalves":182,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":18,"groupFareHalves":18,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (9 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4,5,6],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":54,"expectedChangeHalves":46,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة تلاتة من الخمسين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-5","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":54,"expectedChangeHalves":46,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 7 جنيه؟!"}",
+    "{"id":"grp-6","seats":[10],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":18,"expectedChangeHalves":182,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-7","seats":[11,12],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":36,"expectedChangeHalves":4,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-8","seats":[13,14],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":36,"expectedChangeHalves":64,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+  ],
+  "reads": 36,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records the extra passenger factory at roll 0.01 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":18,"expectedChangeHalves":82,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! واحد من الخمسين والباقي هنا يا هندسة"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records the extra passenger factory at roll 0.5 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > ramses-9 generation > records the extra passenger factory at roll 0.99 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":18,"expectedChangeHalves":22,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records 'high' random tape, call count, roles, bills and dialogue > high 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":14,"groupFareHalves":14,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (7 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-7","seats":[7],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[8],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-9","seats":[9],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-10","seats":[10],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-11","seats":[11],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-12","seats":[12],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-13","seats":[13],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-14","seats":[14],"peopleCount":1,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  ],
+  "reads": 72,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records 'low' random tape, call count, roles, bills and dialogue > low 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1,2],"peopleCount":2,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":28,"expectedChangeHalves":72,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":14,"groupFareHalves":14,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (7 ج) قبل جرد السواق!"}",
+    "{"id":"grp-3","seats":[4,5,6],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":42,"expectedChangeHalves":58,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-4","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":42,"expectedChangeHalves":58,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-5","seats":[10],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":14,"expectedChangeHalves":86,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-6","seats":[11,12,13],"peopleCount":3,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":42,"expectedChangeHalves":58,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-7","seats":[14],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":14,"expectedChangeHalves":86,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+  ],
+  "reads": 37,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records 'middle' random tape, call count, roles, bills and dialogue > middle 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1,2],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":14,"groupFareHalves":14,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (7 ج) قبل جرد السواق!"}",
+    "{"id":"grp-3","seats":[4,5],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-4","seats":[6],"peopleCount":1,"state":"sleeping","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-5","seats":[7,8],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-6","seats":[9,10],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[11,12],"peopleCount":2,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+    "{"id":"grp-8","seats":[13,14],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من العشرين دي للأسطى وهات الباقي"}",
+  ],
+  "reads": 39,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records 'mixed' random tape, call count, roles, bills and dialogue > mixed 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1,2],"peopleCount":2,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":28,"expectedChangeHalves":72,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من الخمسين ومعلش ممعيش فكة"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":14,"groupFareHalves":14,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (7 ج) قبل جرد السواق!"}",
+    "{"id":"grp-3","seats":[4,5,6],"peopleCount":3,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":42,"expectedChangeHalves":158,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة تلاتة من المية يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-4","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":42,"expectedChangeHalves":158,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"تلاتة من المية والباقي هنا يا هندسة"}",
+    "{"id":"grp-5","seats":[10],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":14,"expectedChangeHalves":86,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين ومعلش ممعيش فكة"}",
+    "{"id":"grp-6","seats":[11,12],"peopleCount":2,"state":"idle","bills":[40],"billHalves":40,"groupFareHalves":28,"expectedChangeHalves":12,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة اتنين من العشرين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-7","seats":[13,14],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":28,"expectedChangeHalves":172,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من المية والباقي هنا يا هندسة"}",
+  ],
+  "reads": 33,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records the extra passenger factory at roll 0.01 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":14,"expectedChangeHalves":86,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! واحد من الخمسين والباقي هنا يا هندسة"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records the extra passenger factory at roll 0.5 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! وصّل واحد من العشرين دي للأسطى وهات الباقي"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > service-7 generation > records the extra passenger factory at roll 0.99 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40],"billHalves":40,"groupFareHalves":14,"expectedChangeHalves":26,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! أجرة واحد من العشرين يا كابتن، بس متنساش الباقي"}",
+  "reads": 3,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records 'high' random tape, call count, roles, bills and dialogue > high 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":45,"groupFareHalves":45,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (22.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-7","seats":[7],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-8","seats":[8],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 20.5 جنيه؟!"}",
+    "{"id":"grp-9","seats":[9],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-10","seats":[10],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-11","seats":[11],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-12","seats":[12],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-13","seats":[13],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-14","seats":[14],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+  ],
+  "reads": 67,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records 'low' random tape, call count, roles, bills and dialogue > low 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"passing","bills":[40,10],"billHalves":50,"groupFareHalves":45,"expectedChangeHalves":5,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الـ 25 جنيه والباقي هنا لو سمحت."}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":45,"groupFareHalves":45,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (22.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"sleeping","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"واحد من الخمسين والباقي هنا يا هندسة"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-7","seats":[7,8,9,10],"peopleCount":4,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":180,"expectedChangeHalves":20,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أربعة من المية والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-8","seats":[11,12,13,14],"peopleCount":4,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":180,"expectedChangeHalves":20,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 20.5 جنيه؟!"}",
+  ],
+  "reads": 30,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records 'middle' random tape, call count, roles, bills and dialogue > middle 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":45,"groupFareHalves":45,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (22.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى: «لا يا حاج والله ما تدفع، دعوة حلوة منك بالدنيا!» 💛"}",
+    "{"id":"grp-5","seats":[5],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-6","seats":[6],"peopleCount":1,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل واحد من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[7,8],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":90,"expectedChangeHalves":110,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!"}",
+    "{"id":"grp-8","seats":[9,10],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":90,"expectedChangeHalves":110,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-9","seats":[11,12],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":90,"expectedChangeHalves":110,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 20.5 جنيه؟!"}",
+    "{"id":"grp-10","seats":[13,14],"peopleCount":2,"state":"idle","bills":[200],"billHalves":200,"groupFareHalves":90,"expectedChangeHalves":110,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي"}",
+  ],
+  "reads": 44,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records 'mixed' random tape, call count, roles, bills and dialogue > mixed 1`] = `
+{
+  "groups": [
+    "{"id":"grp-1","seats":[1],"peopleCount":1,"state":"idle","bills":[100],"billHalves":100,"groupFareHalves":45,"expectedChangeHalves":55,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":true,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"الأسطى بيقولك: «رجّع فلوس الحاج ده، خالص على حسابي!» 💛"}",
+    "{"id":"grp-2","seats":[2],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المية يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-self","seats":[3],"peopleCount":1,"state":"self_unpaid","bills":[],"billHalves":45,"groupFareHalves":45,"expectedChangeHalves":0,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isSelfSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"كرسيك أنت (#٣ — سامي)! متنساش تدفع أجرة نفسك (22.5 ج) قبل جرد السواق!"}",
+    "{"id":"grp-4","seats":[4],"peopleCount":1,"state":"sleeping","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":true,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"أجرة واحد من المية يا كابتن، بس متنساش الباقي"}",
+    "{"id":"grp-5","seats":[5,6],"peopleCount":2,"state":"passing","bills":[100],"billHalves":100,"groupFareHalves":90,"expectedChangeHalves":10,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":true,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"يا أستاذ مش الأجرة كانت بـ 20.5 جنيه؟!"}",
+    "{"id":"grp-6","seats":[7,8,9],"peopleCount":3,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":135,"expectedChangeHalves":65,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل تلاتة من المية دي للأسطى وهات الباقي"}",
+    "{"id":"grp-7","seats":[10],"peopleCount":1,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":true,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"راكبة شايلة صينية فطير بتقولك: «اتفضل يا ابني!» … ثواني، ده فطير ولا الأجرة؟! 🥟"}",
+    "{"id":"grp-8","seats":[11,12],"peopleCount":2,"state":"idle","bills":[400],"billHalves":400,"groupFareHalves":90,"expectedChangeHalves":310,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"اتنين من المتين والباقي هنا يا هندسة… خدها بسرعة بس هي سليمة والله!"}",
+    "{"id":"grp-9","seats":[13,14],"peopleCount":2,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":90,"expectedChangeHalves":110,"isTorn":true,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"hasFareDispute":false,"disputeResolved":false,"hasFoodGag":false,"foodGagResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"وصّل اتنين من المية دي للأسطى وهات الباقي… معلش متطبّقة شوية بس شغّالة!"}",
+  ],
+  "reads": 39,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records the extra passenger factory at roll 0.01 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[40,10],"billHalves":50,"groupFareHalves":45,"expectedChangeHalves":5,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! واحد من الـ 25 جنيه والباقي هنا لو سمحت."}",
+  "reads": 1,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records the extra passenger factory at roll 0.5 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[200],"billHalves":200,"groupFareHalves":45,"expectedChangeHalves":155,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! وصّل واحد من المية دي للأسطى وهات الباقي"}",
+  "reads": 2,
+}
+`;
+
+exports[`Phase 2.0 route and generation contracts > vip-22-5 generation > records the extra passenger factory at roll 0.99 independently of route enablement 1`] = `
+{
+  "group": "{"id":"grp-extra-15","seats":[15],"peopleCount":1,"state":"passing","bills":[400],"billHalves":400,"groupFareHalves":45,"expectedChangeHalves":355,"isTorn":false,"tornResolved":false,"isSleeper":false,"wakeTaps":0,"isElderly":false,"isExtraSeat":true,"hasFareDispute":false,"disputeResolved":false,"billCollected":false,"waitRemainingMs":0,"waitTotalMs":35000,"shoutedWaiting":false,"quote":"معلش اتحشرت معاكم على الكنبة! أجرة واحد من المتين يا كابتن، بس متنساش الباقي"}",
+  "reads": 2,
+}
+`;
