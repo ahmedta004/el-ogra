@@ -49,6 +49,8 @@ import { calculateHandoffReward } from './core/scoring/handoffReward';
 import { summarizeTripHandoff } from './core/scoring/tripHandoff';
 import type { TransactionPatch, TransactionUpdateCause } from './core/commands/gameCommands';
 import type { TransactionState } from './core/state/gameState';
+import { systemGameClock, type GameClock } from './engine/clock/gameClock';
+import type { RandomStep } from './engine/rng/seededRng';
 import { TimerScope } from './core/timing/timerScope';
 import { bindTripTimerLifetime } from './core/timing/tripTimerLifetime';
 import type {
@@ -66,7 +68,16 @@ import type {
   ToolUpgrade,
 } from './types/game';
 
-export const App: React.FC = () => {
+export interface AppServices {
+  clock: GameClock;
+  randomStep?: RandomStep;
+}
+
+const defaultServices: AppServices = { clock: systemGameClock };
+
+export const App: React.FC<{ services?: AppServices }> = ({ services = defaultServices }) => {
+  // Dependencies are fixed for the mounted session, not replaced by React renders.
+  const [{ clock, randomStep }] = useState(() => services);
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfile());
   const [kioskOpen, setKioskOpen] = useState(false);
   const [shiftMode, setShiftMode] = useState(false);
@@ -94,15 +105,21 @@ export const App: React.FC = () => {
   const toastSeqRef = useRef(1);
   const readingGraceMsRef = useRef(3000);
   const lastEventAtMsRef = useRef(0);
-  const [tripTimers] = useState(() => new TimerScope());
-  const [toastTimers] = useState(() => new TimerScope());
-  const tripStartedAtRef = useRef<number>(Date.now());
+  const [tripTimers] = useState(() => new TimerScope(clock));
+  const [toastTimers] = useState(() => new TimerScope(clock));
+  const tripStartedAtRef = useRef<number>(clock.now());
   const openHandoffRef = useRef<(forcedPatience?: number) => void>(() => {});
 
-  const [controller] = useState(() => new GameController());
+  const [controller] = useState(() => new GameController(undefined, randomStep));
   const subscribe = useCallback((notify: () => void) => controller.subscribeState(notify), [controller]);
   const readState = useCallback(() => controller.getState(), [controller]);
   const coreState = useSyncExternalStore(subscribe, readState);
+  const tripIdentity = coreState.trip;
+  // Never consume randomness from render or memo initialization.
+  const random = useMemo(() => ({
+    encounter: controller.tripRandomSource(tripIdentity, 'encounter'),
+    dialogue: controller.tripRandomSource(tripIdentity, 'dialogue'),
+  }), [controller, tripIdentity]);
   const screen = kioskOpen ? 'kiosk' : coreState.phase === 'routes' ? 'start'
     : coreState.phase === 'handoff' ? 'handoff' : 'playing';
   const isPaused = coreState.phase === 'paused';
@@ -143,10 +160,10 @@ export const App: React.FC = () => {
         type: 'PATCH_TRANSACTION',
         patch,
         cause,
-        atMs: Date.now(),
+        atMs: clock.now(),
       });
     },
-    [controller]
+    [controller, clock]
   );
 
   const isRelaxed = profile.paceMode !== 'fast';
@@ -260,7 +277,7 @@ export const App: React.FC = () => {
         type: 'APPLY_GAMEPLAY_EFFECT',
         tripId,
         effect,
-        atMs: Date.now(),
+        atMs: clock.now(),
       });
       if (!result.accepted) return false;
 
@@ -268,7 +285,7 @@ export const App: React.FC = () => {
 
       return true;
     },
-    [controller, playPresentation]
+    [controller, playPresentation, clock]
   );
 
   const dispatchPresentationEffect = useCallback(
@@ -276,13 +293,13 @@ export const App: React.FC = () => {
       const result = controller.dispatch({
         type: 'EMIT_PRESENTATION_EFFECT',
         effect,
-        atMs: Date.now(),
+        atMs: clock.now(),
       });
       if (!result.accepted) return false;
       playPresentation(effect.presentation);
       return true;
     },
-    [controller, playPresentation]
+    [controller, playPresentation, clock]
   );
 
   // Tick toast lifetimes (pauses automatically while user hovers a toast OR pauses game!)
@@ -329,7 +346,7 @@ export const App: React.FC = () => {
   const startTrip = useCallback(
     (targetRoute: RouteConfig, isShift = false, nextShiftIndex = 0) => {
       soundEngine.unlock();
-      const startedAtMs = Date.now();
+      const startedAtMs = clock.now();
       const lifecycleResult = controller.dispatch({
         type: 'START_TRIP',
         tripId: `${targetRoute.id}-${startedAtMs}`,
@@ -344,7 +361,8 @@ export const App: React.FC = () => {
       const usePack = profile.hasNextRideChangePack;
       const initialWallet = createStartingWallet(targetRoute.fareHalves, usePack);
       const initialTotal = getWalletTotal(initialWallet);
-      const tripGroups = generateTrip(targetRoute);
+      const tripGroups = controller.sampleTripRandomStreams(lifecycleResult.state.trip,
+        ({ generation, dialogue }) => generateTrip(targetRoute, generation, dialogue));
       const firstActive = tripGroups.find(
         (g) => g.state === 'passing' || g.state === 'elderly_free'
       );
@@ -399,7 +417,7 @@ export const App: React.FC = () => {
         },
       });
     },
-    [controller, dispatchPresentationEffect, profile.goodwill, profile.hasNextRideChangePack]
+    [controller, dispatchPresentationEffect, profile.goodwill, profile.hasNextRideChangePack, clock]
   );
 
   const activeGroup = useMemo(
@@ -499,7 +517,7 @@ export const App: React.FC = () => {
         startingWalletTotalHalves, droppedCash?.amountHalves ?? 0);
       const lifecycleResult = controller.dispatch({
         type: 'OPEN_HANDOFF',
-        atMs: Date.now(),
+        atMs: clock.now(),
         forced: forcedPatience !== undefined,
       });
       if (!lifecycleResult.accepted) return;
@@ -508,7 +526,7 @@ export const App: React.FC = () => {
       setCassettePlaying(false);
       setCassetteBlasting(false);
       setElapsedSec(
-        Math.max(1, Math.round((Date.now() - tripStartedAtRef.current) / 1000))
+        Math.max(1, Math.round((clock.now() - tripStartedAtRef.current) / 1000))
       );
 
       const effectivePatience = forcedPatience ?? current.meters.patience;
@@ -570,7 +588,7 @@ export const App: React.FC = () => {
     [
       controller, dispatchPresentationEffect, droppedCash?.amountHalves,
       rewardClaimedThisTrip, route.id, route.fareHalves, route.baseRewardEgp,
-      startingWalletTotalHalves,
+      startingWalletTotalHalves, clock,
     ]
   );
 
@@ -645,14 +663,14 @@ export const App: React.FC = () => {
         if (nextRemaining <= g.waitTotalMs * 0.5 && !g.shoutedWaiting) {
           const changeStr = formatEGP(g.expectedChangeHalves, { withUnit: true });
           const billStr = formatEGP(g.billHalves);
-          shoutMessage = pickRandom(WAITING_SHOUT_TEMPLATES)(changeStr, billStr);
+          shoutMessage = pickRandom(WAITING_SHOUT_TEMPLATES, random.dialogue)(changeStr, billStr);
           return { ...g, waitRemainingMs: nextRemaining, shoutedWaiting: true };
         }
 
         if (nextRemaining <= 0) {
           const changeStr = formatEGP(g.expectedChangeHalves, { withUnit: true });
           const billStr = formatEGP(g.billHalves);
-          shoutMessage = pickRandom(WAITING_SHOUT_TEMPLATES)(changeStr, billStr);
+          shoutMessage = pickRandom(WAITING_SHOUT_TEMPLATES, random.dialogue)(changeStr, billStr);
           timeoutPenalty += isRelaxed ? 5 : 8;
           return {
             ...g,
@@ -696,12 +714,12 @@ export const App: React.FC = () => {
           tripId: current.trip.tripId,
           effect: { type: 'PATIENCE_DELTA', amount: -drain - timeoutPenalty },
           reason: 'meter_tick_update',
-          atMs: Date.now(),
+          atMs: clock.now(),
         });
       }
     });
   }, [controller, dispatchPresentationEffect, getCurrentTransaction, isPlaying,
-    isRelaxed, route.patienceDrainPerSec, commitTransactionPatch, coreState.trip, tripTimers]);
+    isRelaxed, route.patienceDrainPerSec, commitTransactionPatch, coreState.trip, tripTimers, random, clock]);
 
   // Speed bump + Dropped Cash Combo scheduler (spaced comfortably so events never pile up!)
   useEffect(() => {
@@ -709,9 +727,9 @@ export const App: React.FC = () => {
     if (speedBumpsTriggered >= route.speedBumpCount) return undefined;
 
     const baseDelay = isRelaxed ? 23000 : 17000;
-    const delayMs = baseDelay + Math.floor(Math.random() * 8000);
+    const delayMs = baseDelay + Math.floor(random.encounter.next() * 8000);
     const cancel = tripTimers.after(delayMs, () => {
-      lastEventAtMsRef.current = Date.now();
+      lastEventAtMsRef.current = clock.now();
       setSpeedBumpActive(true);
       setSpeedBumpsTriggered((c) => c + 1);
 
@@ -763,7 +781,7 @@ export const App: React.FC = () => {
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'speed_bump',
           presentation: {
-            toastText: pickRandom(SPEED_BUMP_QUOTES),
+            toastText: pickRandom(SPEED_BUMP_QUOTES, random.dialogue),
             toastTone: 'warning',
             soundCue: 'speed_bump',
           },
@@ -784,7 +802,7 @@ export const App: React.FC = () => {
     isRelaxed,
     route.droppedCoinEnabled,
     route.speedBumpCount,
-    speedBumpsTriggered, coreState.trip, tripTimers,
+    speedBumpsTriggered, coreState.trip, tripTimers, random, clock,
   ]);
 
   // Cassette Mahraganat Blast Combo scheduler (well spaced after first bump!)
@@ -798,11 +816,11 @@ export const App: React.FC = () => {
     }
     let cancelInner: (() => void) | undefined;
     const cancel = tripTimers.after(isRelaxed ? 36000 : 24000, () => {
-      const msSinceLast = Date.now() - lastEventAtMsRef.current;
+      const msSinceLast = clock.now() - lastEventAtMsRef.current;
       const extraWait = msSinceLast < 12000 ? 12000 - msSinceLast : 0;
       cancelInner = tripTimers.after(extraWait, () => {
         if (controller.getState().phase !== 'playing') return;
-        lastEventAtMsRef.current = Date.now();
+        lastEventAtMsRef.current = clock.now();
         setCassetteBlastDone(true);
         setCassetteBlasting(true);
         const started = soundEngine.startCassette();
@@ -811,7 +829,7 @@ export const App: React.FC = () => {
           meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
           reason: 'cassette_blast_started',
           presentation: {
-            toastText: pickRandom(CASSETTE_BLAST_QUOTES),
+            toastText: pickRandom(CASSETTE_BLAST_QUOTES, random.dialogue),
             toastTone: 'warning',
             toastDurationMs: 6800,
           },
@@ -828,7 +846,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     isPlaying,
     isRelaxed,
-    route.cassetteComboEnabled, controller, coreState.trip, tripTimers,
+    route.cassetteComboEnabled, controller, coreState.trip, tripTimers, random, clock,
   ]);
 
   // "خدو بس!" Extra Passenger #15 scheduler (OGRA-031)
@@ -844,9 +862,10 @@ export const App: React.FC = () => {
     }
 
     return tripTimers.after(5000, () => {
-      lastEventAtMsRef.current = Date.now();
+      lastEventAtMsRef.current = clock.now();
       setExtraSeatAdded(true);
-      const extra = createExtraPassengerGroup(route);
+      const extra = controller.sampleTripRandomStreams(tripIdentity,
+        ({ generation, dialogue }) => createExtraPassengerGroup(route, generation, dialogue));
       const current = getCurrentTransaction();
       if (current && !current.groups.some((group) => group.id === extra.id)) {
         commitTransactionPatch({ groups: [...current.groups, extra] });
@@ -855,7 +874,7 @@ export const App: React.FC = () => {
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'extra_passenger_added',
         presentation: {
-          toastText: pickRandom(EXTRA_SEAT_QUOTES),
+          toastText: pickRandom(EXTRA_SEAT_QUOTES, random.dialogue),
           toastTone: 'warning',
           toastDurationMs: 6800,
           soundCue: 'horn',
@@ -868,7 +887,7 @@ export const App: React.FC = () => {
     isPlaying,
     route,
     commitTransactionPatch, getCurrentTransaction,
-    extraSeatEligible, coreState.trip, tripTimers,
+    extraSeatEligible, coreState.trip, tripTimers, random, clock, controller, tripIdentity,
   ]);
 
   const grantNextReadingGrace = useCallback(() => {
@@ -897,7 +916,7 @@ export const App: React.FC = () => {
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'sleeper_wake_first_tap',
             presentation: {
-              toastText: pickRandom(SLEEPER_WAKE_FIRST_TAP),
+              toastText: pickRandom(SLEEPER_WAKE_FIRST_TAP, random.dialogue),
               toastTone: 'info',
               soundCue: 'wake_tap',
             },
@@ -917,7 +936,7 @@ export const App: React.FC = () => {
             meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
             reason: 'sleeper_woke_up',
             presentation: {
-              toastText: pickRandom(SLEEPER_WAKE_SECOND_TAP),
+              toastText: pickRandom(SLEEPER_WAKE_SECOND_TAP, random.dialogue),
               toastTone: 'success',
               soundCue: 'wake_tap',
             },
@@ -966,7 +985,7 @@ export const App: React.FC = () => {
       dispatchPresentationEffect,
       getCurrentTransaction,
       isPaused,
-      isRelaxed,
+      isRelaxed, random,
     ]
   );
 
@@ -978,7 +997,7 @@ export const App: React.FC = () => {
     if (!target || !target.isSelfSeat) return;
 
     const reduced = controller.dispatch({
-      type: 'COLLECT_FARE', groupId: target.id, atMs: Date.now(),
+      type: 'COLLECT_FARE', groupId: target.id, atMs: clock.now(),
     });
     if (!reduced.accepted) return;
     grantNextReadingGrace();
@@ -996,7 +1015,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     getCurrentTransaction,
     grantNextReadingGrace,
-    route.fareHalves,
+    route.fareHalves, clock,
   ]);
 
   // Recover dropped cash with passenger phone flashlight (OGRA-018 + 027 + 035)
@@ -1028,7 +1047,8 @@ export const App: React.FC = () => {
     const realQuote = buildPassengerPaymentQuote(
       target.peopleCount,
       target.bills,
-      target.expectedChangeHalves
+      target.expectedChangeHalves,
+      random.dialogue
     );
     commitTransactionPatch({
       groups: currentTx.groups.map((g) =>
@@ -1056,7 +1076,7 @@ export const App: React.FC = () => {
     commitTransactionPatch,
     dispatchGameplayEffect,
     getCurrentTransaction,
-    isRelaxed,
+    isRelaxed, random,
   ]);
 
   const handleRejectTornBill = useCallback(() => {
@@ -1078,7 +1098,8 @@ export const App: React.FC = () => {
     const newQuote = buildPassengerPaymentQuote(
       target.peopleCount,
       newBills,
-      newExpectedChange
+      newExpectedChange,
+      random.dialogue
     );
 
     commitTransactionPatch({
@@ -1101,7 +1122,7 @@ export const App: React.FC = () => {
       meter: { type: 'BOTH_DELTA', patience: 6, goodwill: 4 },
       reason: 'torn_bill_replaced',
       presentation: {
-        toastText: `${pickRandom(TORN_BILL_REJECT_QUOTES)} (+6% خُلُق • +4 جدعنة)`,
+        toastText: `${pickRandom(TORN_BILL_REJECT_QUOTES, random.dialogue)} (+6% خُلُق • +4 جدعنة)`,
         toastTone: 'success',
         toastDurationMs: 6500,
         soundCue: 'success',
@@ -1111,7 +1132,7 @@ export const App: React.FC = () => {
     commitTransactionPatch,
     dispatchGameplayEffect,
     getCurrentTransaction,
-    route.fareHalves,
+    route.fareHalves, random,
   ]);
 
   const handleHoldForChange = useCallback(() => {
@@ -1122,7 +1143,7 @@ export const App: React.FC = () => {
 
     const reduced = controller.dispatch({
       type: 'HOLD_FOR_CHANGE', groupId: target.id,
-      waitMs: isRelaxed ? 55000 : 36000, atMs: Date.now(),
+      waitMs: isRelaxed ? 55000 : 36000, atMs: clock.now(),
     });
     if (!reduced.accepted) return;
     grantNextReadingGrace();
@@ -1132,7 +1153,7 @@ export const App: React.FC = () => {
         meter: { type: 'PATIENCE_DELTA', amount: -6 },
         reason: 'torn_bill_accepted',
         presentation: {
-          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS, random.dialogue)} (-6% خُلُق)`,
           toastTone: 'danger',
           toastDurationMs: 6800,
           soundCue: 'angry_driver',
@@ -1156,7 +1177,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     getCurrentTransaction,
     isRelaxed,
-    grantNextReadingGrace,
+    grantNextReadingGrace, random, clock,
   ]);
 
   const handleSettleTransaction = useCallback(() => {
@@ -1173,7 +1194,7 @@ export const App: React.FC = () => {
     );
 
     const reduced = controller.dispatch({
-      type: 'SETTLE_TRANSACTION', groupId: target.id, atMs: Date.now(),
+      type: 'SETTLE_TRANSACTION', groupId: target.id, atMs: clock.now(),
     });
     if (!reduced.accepted) {
       if (reduced.transactionEffect?.type !== 'insufficient_change') return;
@@ -1198,7 +1219,7 @@ export const App: React.FC = () => {
         meter: { type: 'PATIENCE_DELTA', amount: -6 },
         reason: 'torn_bill_settled_unresolved',
         presentation: {
-          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS)} (-6% خُلُق)`,
+          toastText: `${pickRandom(TORN_BILL_ACCEPTED_MIRROR_RANTS, random.dialogue)} (-6% خُلُق)`,
           toastTone: 'danger',
           toastDurationMs: 7000,
           soundCue: 'angry_driver',
@@ -1235,7 +1256,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     getCurrentTransaction,
     isRelaxed,
-    grantNextReadingGrace,
+    grantNextReadingGrace, random, clock,
   ]);
 
   const handleReturnElderlyMoney = useCallback(() => {
@@ -1245,7 +1266,7 @@ export const App: React.FC = () => {
     if (!target || target.state !== 'elderly_free') return;
 
     const reduced = controller.dispatch({
-      type: 'COLLECT_FARE', groupId: target.id, atMs: Date.now(),
+      type: 'COLLECT_FARE', groupId: target.id, atMs: clock.now(),
     });
     if (!reduced.accepted) return;
     grantNextReadingGrace();
@@ -1262,7 +1283,7 @@ export const App: React.FC = () => {
     controller,
     dispatchGameplayEffect,
     getCurrentTransaction,
-    grantNextReadingGrace,
+    grantNextReadingGrace, clock,
   ]);
 
   const handleAddChangeDenom = useCallback(
@@ -1275,7 +1296,7 @@ export const App: React.FC = () => {
       const intent = controller.dispatch({
         type: 'STAGE_CHANGE',
         denom,
-        atMs: Date.now(),
+        atMs: clock.now(),
       });
       if (!intent.accepted) return;
 
@@ -1285,14 +1306,14 @@ export const App: React.FC = () => {
         presentation: { soundCue: denom <= 2 ? 'coin' : 'bill' },
       });
     },
-    [controller, dispatchPresentationEffect, getCurrentTransaction, isPaused]
+    [controller, dispatchPresentationEffect, getCurrentTransaction, isPaused, clock]
   );
 
   const replaceStagedChange = useCallback((nextStagedChange: DenomHalves[]) => {
     controller.dispatch(nextStagedChange.length === 0
-      ? { type: 'CLEAR_STAGED_CHANGE', atMs: Date.now() }
-      : { type: 'REPLACE_STAGED_CHANGE', denoms: nextStagedChange, atMs: Date.now() });
-  }, [controller]);
+      ? { type: 'CLEAR_STAGED_CHANGE', atMs: clock.now() }
+      : { type: 'REPLACE_STAGED_CHANGE', denoms: nextStagedChange, atMs: clock.now() });
+  }, [controller, clock]);
 
   // OGRA-032: Free Peer Change Call ("حد معاه فكة؟") powered by Goodwill!
   const handlePeerChangeCall = useCallback(() => {
@@ -1318,16 +1339,16 @@ export const App: React.FC = () => {
     const successChance =
       currentGoodwill >= 40 ? 1.0 : Math.min(0.95, 0.55 + currentGoodwill * 0.01);
 
-    if (Math.random() <= successChance) {
+    if (random.encounter.next() <= successChance) {
       const reduced = controller.dispatch({ type: 'BREAK_BILL',
-        includeHalfCoins: route.hasHalfPound, atMs: Date.now() });
+        includeHalfCoins: route.hasHalfPound, atMs: clock.now() });
       if (!reduced.accepted) return;
       setPeerCallCooldownSec(18);
       dispatchPresentationEffect({
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'peer_break_succeeded',
         presentation: {
-          toastText: pickRandom(PEER_BREAK_SUCCESS_QUOTES),
+          toastText: pickRandom(PEER_BREAK_SUCCESS_QUOTES, random.dialogue),
           toastTone: 'goodwill',
           soundCue: 'coin',
         },
@@ -1338,7 +1359,7 @@ export const App: React.FC = () => {
         meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
         reason: 'peer_break_failed',
         presentation: {
-          toastText: pickRandom(PEER_BREAK_AWKWARD_QUOTES),
+          toastText: pickRandom(PEER_BREAK_AWKWARD_QUOTES, random.dialogue),
           toastTone: 'warning',
           soundCue: 'error',
         },
@@ -1350,7 +1371,7 @@ export const App: React.FC = () => {
     getCurrentTransaction,
     isPaused,
     peerCallCooldownSec,
-    route.hasHalfPound,
+    route.hasHalfPound, random, clock,
   ]);
 
   // Driver / Neighboring Microbus Break (-8% patience)
@@ -1361,7 +1382,7 @@ export const App: React.FC = () => {
 
     const reduced = controller.dispatch({
       type: 'BREAK_BILL',
-      includeHalfCoins: route.hasHalfPound, atMs: Date.now(),
+      includeHalfCoins: route.hasHalfPound, atMs: clock.now(),
     });
     if (!reduced.accepted) {
       dispatchPresentationEffect({
@@ -1381,7 +1402,7 @@ export const App: React.FC = () => {
       meter: { type: 'PATIENCE_DELTA', amount: -8 },
       reason: 'driver_break_bill',
       presentation: {
-        toastText: `${pickRandom(BREAK_BILL_DRIVER_QUOTES)} (-8% خُلُق)`,
+        toastText: `${pickRandom(BREAK_BILL_DRIVER_QUOTES, random.dialogue)} (-8% خُلُق)`,
         toastTone: 'info',
         soundCue: 'horn',
       },
@@ -1392,7 +1413,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     getCurrentTransaction,
     isPaused,
-    route.hasHalfPound,
+    route.hasHalfPound, random, clock,
   ]);
 
   const handleResolveDispute = useCallback(() => {
@@ -1422,7 +1443,8 @@ export const App: React.FC = () => {
     const updatedQuote = buildPassengerPaymentQuote(
       disputed.peopleCount,
       disputed.bills,
-      disputed.expectedChangeHalves
+      disputed.expectedChangeHalves,
+      random.dialogue
     );
 
     commitTransactionPatch({
@@ -1450,7 +1472,7 @@ export const App: React.FC = () => {
     dispatchPresentationEffect,
     getCurrentTransaction,
     isRelaxed,
-    route.fareHalves,
+    route.fareHalves, random,
   ]);
 
   const handleToggleCassette = useCallback(() => {
@@ -1462,7 +1484,7 @@ export const App: React.FC = () => {
         meter: { type: 'PATIENCE_DELTA', amount: -4, floor: 5 },
         reason: 'cassette_stopped_after_blast',
         presentation: {
-          toastText: `${pickRandom(CASSETTE_OFF_QUOTES)} (-4% خُلُق)`,
+          toastText: `${pickRandom(CASSETTE_OFF_QUOTES, random.dialogue)} (-4% خُلُق)`,
           toastTone: 'success',
         },
       });
@@ -1479,7 +1501,7 @@ export const App: React.FC = () => {
       meter: { type: 'BOTH_DELTA', patience: 0, goodwill: 0 },
       reason: nextPlaying ? 'cassette_started' : 'cassette_stopped',
       presentation: {
-        toastText: pickRandom(nextPlaying ? CASSETTE_ON_QUOTES : CASSETTE_OFF_QUOTES),
+        toastText: pickRandom(nextPlaying ? CASSETTE_ON_QUOTES : CASSETTE_OFF_QUOTES, random.dialogue),
         toastTone: 'info',
       },
     });
@@ -1487,7 +1509,7 @@ export const App: React.FC = () => {
     cassetteBlasting,
     dispatchGameplayEffect,
     dispatchPresentationEffect,
-    profile.muted,
+    profile.muted, random,
   ]);
 
   const handleToggleMute = useCallback(() => {
@@ -1503,7 +1525,7 @@ export const App: React.FC = () => {
     const next = controller.getState().phase !== 'paused';
     const lifecycleResult = controller.dispatch({
       type: next ? 'PAUSE_GAME' : 'RESUME_GAME',
-      atMs: Date.now(),
+      atMs: clock.now(),
     });
     if (!lifecycleResult.accepted) return;
 
@@ -1512,7 +1534,7 @@ export const App: React.FC = () => {
     } else if (cassettePlaying && !profile.muted) {
       soundEngine.startCassette();
     }
-  }, [controller, cassettePlaying, profile.muted]);
+  }, [controller, cassettePlaying, profile.muted, clock]);
 
   const handleChangePaceMode = useCallback((mode: PaceMode) => {
     setProfile((prev) => ({ ...prev, paceMode: mode }));
@@ -1606,7 +1628,7 @@ export const App: React.FC = () => {
           setProfile(fresh);
           controller.dispatch({
             type: 'RESET_SESSION',
-            atMs: Date.now(),
+            atMs: clock.now(),
           });
         }}
       />
@@ -1627,6 +1649,8 @@ export const App: React.FC = () => {
     return (
       <DriverHandoff
         route={route}
+        clock={clock}
+        tripSeed={coreState.trip!.seed}
         handoff={handoff}
         patience={patience}
         goodwill={goodwill}
@@ -1639,7 +1663,7 @@ export const App: React.FC = () => {
         onJumpBackToBus={() => {
           const lifecycleResult = controller.dispatch({
             type: 'RETURN_TO_TRIP',
-            atMs: Date.now(),
+            atMs: clock.now(),
           });
           if (!lifecycleResult.accepted) return;
 
@@ -1669,7 +1693,7 @@ export const App: React.FC = () => {
         onBackToRoutes={() => {
           controller.dispatch({
             type: 'RETURN_TO_ROUTES',
-            atMs: Date.now(),
+            atMs: clock.now(),
           });
           soundEngine.stopCassette();
           setCassettePlaying(false);
@@ -1716,7 +1740,7 @@ export const App: React.FC = () => {
           onBackToStart={() => {
             controller.dispatch({
               type: 'RETURN_TO_ROUTES',
-              atMs: Date.now(),
+              atMs: clock.now(),
             });
             soundEngine.stopCassette();
             setCassettePlaying(false);
@@ -1810,7 +1834,7 @@ export const App: React.FC = () => {
                 onClick={() => {
                   controller.dispatch({
                     type: 'RETURN_TO_ROUTES',
-                    atMs: Date.now(),
+                    atMs: clock.now(),
                   });
                   soundEngine.stopCassette();
                   setCassettePlaying(false);

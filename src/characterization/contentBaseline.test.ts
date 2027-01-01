@@ -1,7 +1,8 @@
 // Phase 2.0: observed contracts of main @ 9939244.
 // These fixtures describe the existing implementation. Update an expectation
 // only with a reviewed behavior change or a documented RNG migration decision.
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { SeededRng, type RandomSource } from '../engine/rng/seededRng';
 import { ROUTES, getRouteById } from '../data/routes';
 import { KIOSK_TOOLS } from '../data/upgrades';
 import {
@@ -14,8 +15,6 @@ import { createExtraPassengerGroup, generateTrip, getCleanReplacementBill, MICRO
 import { breakBillInWallet, createStartingWallet, getBreakdownForDenom, getWalletTotal } from '../engine/money';
 import type { DenomHalves, RouteConfig, SeatGroup } from '../types/game';
 
-afterEach(() => vi.restoreAllMocks());
-
 const routeIds = ['service-7', 'balad-12-5', 'ramses-9', 'aqaleem-15-5', 'vip-22-5'];
 const rolls = [
   { name: 'low', values: [0.01] },
@@ -24,14 +23,10 @@ const rolls = [
   { name: 'mixed', values: [0.15, 0.16, 0.33, 0.34, 0.65, 0.66, 0.92, 0.02, 0.51, 0.99, 0.04] },
 ] as const;
 
-function withRandomTape<T>(values: readonly number[], execute: () => T) {
+function withRandomTape<T>(values: readonly number[], execute: (random: RandomSource) => T) {
   let reads = 0;
-  const mock = vi.spyOn(Math, 'random').mockImplementation(() => values[reads++ % values.length]);
-  try {
-    return { value: execute(), reads };
-  } finally {
-    mock.mockRestore();
-  }
+  const value = execute({ next: () => values[reads++ % values.length] });
+  return { value, reads };
 }
 
 // Each fixture row has the complete relevant generation state in an easily
@@ -93,7 +88,7 @@ describe('Phase 2.0 route and generation contracts', () => {
   describe.each(routeIds)('%s generation', routeId => {
     it.each(rolls)('records $name random tape, call count, roles, bills and dialogue', ({ name, values }) => {
       const route = getRouteById(routeId);
-      const { value, reads } = withRandomTape(values, () => generateTrip(route));
+      const { value, reads } = withRandomTape(values, (random) => generateTrip(route, random, random));
       assertTripInvariants(value, route);
       expect({ reads, groups: value.map(describeGroup) }).toMatchSnapshot(name);
     });
@@ -102,19 +97,34 @@ describe('Phase 2.0 route and generation contracts', () => {
       const route = getRouteById(routeId);
       for (let initial = 1; initial <= 32; initial++) {
         let state = initial;
-        const mock = vi.spyOn(Math, 'random').mockImplementation(() => {
+        const random: RandomSource = { next: () => {
           // Test fixture PRNG only. This does not claim seeded runtime support.
           state = Math.imul(1664525, state) + 1013904223 | 0;
           return (state >>> 0) / 4294967296;
-        });
-        try { assertTripInvariants(generateTrip(route), route); }
-        finally { mock.mockRestore(); }
+        } };
+        assertTripInvariants(generateTrip(route, random, random), route);
       }
+    });
+
+    it('replays production seeds exactly and preserves all frozen trip invariants', () => {
+      const route = getRouteById(routeId);
+      const outputs = new Set<string>();
+      for (let seed = 1; seed <= 128; seed++) {
+        const a = new SeededRng(seed), b = new SeededRng(seed);
+        const dialogueA = new SeededRng(seed, 'dialogue'), dialogueB = new SeededRng(seed, 'dialogue');
+        const trip = generateTrip(route, a, dialogueA);
+        assertTripInvariants(trip, route);
+        expect(generateTrip(route, b, dialogueB)).toEqual(trip);
+        expect(dialogueA.snapshot()).toEqual(dialogueB.snapshot());
+        expect(a.snapshot()).toEqual(b.snapshot());
+        outputs.add(JSON.stringify(trip));
+      }
+      expect(outputs.size).toBeGreaterThan(120);
     });
 
     it.each([0.01, 0.5, 0.99])('records the extra passenger factory at roll %s independently of route enablement', roll => {
       const route = getRouteById(routeId);
-      const { value: g, reads } = withRandomTape([roll], () => createExtraPassengerGroup(route));
+      const { value: g, reads } = withRandomTape([roll], (random) => createExtraPassengerGroup(route, random, random));
       expect(g).toMatchObject({ id: 'grp-extra-15', seats: [15], peopleCount: 1, state: 'passing', isExtraSeat: true,
         groupFareHalves: route.fareHalves, billCollected: false, waitTotalMs: 35000 });
       expect(g.billHalves).toBe(g.bills.reduce((sum, d) => sum + d, 0));
@@ -132,16 +142,16 @@ describe('Phase 2.0 route and generation contracts', () => {
 
 describe('Phase 2.0 dialogue and tool definition contracts', () => {
   it('preserves quote selection boundaries, including payment and torn-note branches', () => {
-    expect(withRandomTape([0], () => pickRandom(['a', 'b', 'c']))).toEqual({ value: 'a', reads: 1 });
-    expect(withRandomTape([1 / 3], () => pickRandom(['a', 'b', 'c']))).toEqual({ value: 'b', reads: 1 });
-    expect(withRandomTape([0.999999], () => pickRandom(['a', 'b', 'c']))).toEqual({ value: 'c', reads: 1 });
+    expect(withRandomTape([0], (random) => pickRandom(['a', 'b', 'c'], random))).toEqual({ value: 'a', reads: 1 });
+    expect(withRandomTape([1 / 3], (random) => pickRandom(['a', 'b', 'c'], random))).toEqual({ value: 'b', reads: 1 });
+    expect(withRandomTape([0.999999], (random) => pickRandom(['a', 'b', 'c'], random))).toEqual({ value: 'c', reads: 1 });
     for (const roll of [0, 0.25, 0.5, 0.75, 0.999999]) {
-      const result = withRandomTape([roll], () => [
-        buildPassengerPaymentQuote(1, [20], 0),
-        buildPassengerPaymentQuote(2, [100], 50),
-        buildPassengerPaymentQuote(3, [40, 10], 0),
-        buildPassengerPaymentQuote(4, [100, 20], 12),
-        buildTornBillSuspiciousQuote(1, [40], 15),
+      const result = withRandomTape([roll], (random) => [
+        buildPassengerPaymentQuote(1, [20], 0, random),
+        buildPassengerPaymentQuote(2, [100], 50, random),
+        buildPassengerPaymentQuote(3, [40, 10], 0, random),
+        buildPassengerPaymentQuote(4, [100, 20], 12, random),
+        buildTornBillSuspiciousQuote(1, [40], 15, random),
         buildFareDisputeQuote(25), buildFareDisputeResolvedQuote(25),
       ]);
       expect(result).toMatchSnapshot('quote branches at ' + roll);
@@ -172,7 +182,7 @@ describe('Phase 2.0 dialogue and tool definition contracts', () => {
     expect(pools).toMatchSnapshot();
     for (const pool of Object.values(pools)) {
       for (let i = 0; i < pool.length; i++) {
-        expect(withRandomTape([(i + 0.5) / pool.length], () => pickRandom(pool)))
+        expect(withRandomTape([(i + 0.5) / pool.length], (random) => pickRandom(pool, random)))
           .toEqual({ value: pool[i], reads: 1 });
       }
     }

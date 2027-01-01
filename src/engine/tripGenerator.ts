@@ -1,3 +1,4 @@
+import type { RandomSource } from './rng/seededRng';
 import {
   buildFareDisputeQuote,
   buildPassengerPaymentQuote,
@@ -30,7 +31,7 @@ export const PLAYER_SEAT_ID = 3;
 
 const CLEAN_REPLACEMENT_CANDIDATES: DenomHalves[] = [10, 20, 40, 100, 200, 400];
 
-function partitionSeats(seats: number[], maxGroupSize: number): number[][] {
+function partitionSeats(seats: number[], maxGroupSize: number, random: RandomSource): number[][] {
   const groups: number[][] = [];
   let idx = 0;
   while (idx < seats.length) {
@@ -51,7 +52,7 @@ function partitionSeats(seats: number[], maxGroupSize: number): number[][] {
     const maxAllowed = Math.min(span, maxGroupSize);
     let size = 1;
     if (maxAllowed >= 2) {
-      const roll = Math.random();
+      const roll = random.next();
       if (maxAllowed >= 4 && roll < 0.16) size = 4;
       else if (maxAllowed >= 3 && roll < 0.34) size = 3;
       else if (roll < 0.66) size = 2;
@@ -63,11 +64,11 @@ function partitionSeats(seats: number[], maxGroupSize: number): number[][] {
   return groups;
 }
 
-function buildSeatPartitions(route: RouteConfig): number[][] {
+function buildSeatPartitions(route: RouteConfig, random: RandomSource): number[][] {
   const maxGroupSize = route.order >= 3 ? 4 : 3;
   let groups: number[][] = [];
   for (const row of MICROBUS_ROWS) {
-    groups = groups.concat(partitionSeats(row.seats, maxGroupSize));
+    groups = groups.concat(partitionSeats(row.seats, maxGroupSize, random));
   }
 
   const neededSingles =
@@ -96,6 +97,7 @@ function chooseBillsForFare(
   fareHalves: number,
   peopleCount: number,
   route: RouteConfig,
+  random: RandomSource,
   forceHalfChange = false
 ): DenomHalves[] {
   const groupFare = calculateGroupFare(fareHalves, peopleCount);
@@ -130,7 +132,7 @@ function chooseBillsForFare(
       return (sum - groupFare) % 2 === 1;
     });
     if (halfCombos.length > 0) {
-      return pickRandom(halfCombos);
+      return pickRandom(halfCombos, random);
     }
   }
 
@@ -138,13 +140,13 @@ function chooseBillsForFare(
   if (singles.length > 0) {
     const bigSingles = singles.filter((c) => c[0] >= 100);
     const smallSingles = singles.filter((c) => c[0] < 100);
-    if (bigSingles.length > 0 && Math.random() < route.bigBillWeight) {
-      return pickRandom(bigSingles);
+    if (bigSingles.length > 0 && random.next() < route.bigBillWeight) {
+      return pickRandom(bigSingles, random);
     }
     if (smallSingles.length > 0) {
-      return pickRandom(smallSingles);
+      return pickRandom(smallSingles, random);
     }
-    return pickRandom(singles);
+    return pickRandom(singles, random);
   }
 
   return validCombos[0] ?? [400];
@@ -166,8 +168,8 @@ export function getCleanReplacementBill(
 }
 
 /** Generate a single extra passenger squeezed onto the back bench ("خدو بس!" — OGRA-031) */
-export function createExtraPassengerGroup(route: RouteConfig): SeatGroup {
-  const bills = chooseBillsForFare(route.fareHalves, 1, route, route.hasHalfPound);
+export function createExtraPassengerGroup(route: RouteConfig, random: RandomSource, dialogueRandom: RandomSource): SeatGroup {
+  const bills = chooseBillsForFare(route.fareHalves, 1, route, random, route.hasHalfPound);
   const billHalves = bills.reduce((a, b) => a + b, 0);
   const groupFareHalves = route.fareHalves;
   const expectedChangeHalves = calculateExpectedChange(
@@ -197,13 +199,13 @@ export function createExtraPassengerGroup(route: RouteConfig): SeatGroup {
     waitRemainingMs: 0,
     waitTotalMs: 35000,
     shoutedWaiting: false,
-    quote: `معلش اتحشرت معاكم على الكنبة! ${buildPassengerPaymentQuote(1, bills, expectedChangeHalves)}`,
+    quote: `معلش اتحشرت معاكم على الكنبة! ${buildPassengerPaymentQuote(1, bills, expectedChangeHalves, dialogueRandom)}`,
   };
 }
 
 /** Generate a complete, balanced 14-seat microbus trip */
-export function generateTrip(route: RouteConfig): SeatGroup[] {
-  const seatPartitions = buildSeatPartitions(route);
+export function generateTrip(route: RouteConfig, random: RandomSource, dialogueRandom: RandomSource): SeatGroup[] {
+  const seatPartitions = buildSeatPartitions(route, random);
 
   const playerGroupIdx = seatPartitions.findIndex(
     (g) => g.length === 1 && g[0] === PLAYER_SEAT_ID
@@ -216,7 +218,7 @@ export function generateTrip(route: RouteConfig): SeatGroup[] {
   // Shuffle non-player indices for fair random role assignment
   const shuffled = [...otherIndices];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random.next() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
@@ -297,7 +299,7 @@ export function generateTrip(route: RouteConfig): SeatGroup[] {
     const hasFoodGag = index === foodGagIdx;
     const forceHalf = index === halfChangeTarget;
 
-    let bills = chooseBillsForFare(route.fareHalves, peopleCount, route, forceHalf);
+    let bills = chooseBillsForFare(route.fareHalves, peopleCount, route, random, forceHalf);
     let billHalves = bills.reduce((a, b) => a + b, 0);
     const groupFareHalves = calculateGroupFare(route.fareHalves, peopleCount);
 
@@ -319,7 +321,7 @@ export function generateTrip(route: RouteConfig): SeatGroup[] {
       !isElderly &&
       !hasFoodGag &&
       bills.length === 1 &&
-      (index === guaranteedTornIdx || Math.random() < route.tornChance);
+      (index === guaranteedTornIdx || random.next() < route.tornChance);
 
     const hasFareDispute = index === fareDisputeIdx;
 
@@ -331,14 +333,14 @@ export function generateTrip(route: RouteConfig): SeatGroup[] {
     }
 
     const quote = isElderly
-      ? pickRandom(ELDERLY_GENEROSITY_QUOTES)
+      ? pickRandom(ELDERLY_GENEROSITY_QUOTES, dialogueRandom)
       : hasFoodGag
-        ? pickRandom(FOOD_GAG_QUOTES)
+        ? pickRandom(FOOD_GAG_QUOTES, dialogueRandom)
         : hasFareDispute
           ? buildFareDisputeQuote(route.fareHalves)
           : isTorn
-            ? buildTornBillSuspiciousQuote(peopleCount, bills, expectedChangeHalves)
-            : buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves);
+            ? buildTornBillSuspiciousQuote(peopleCount, bills, expectedChangeHalves, dialogueRandom)
+            : buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves, dialogueRandom);
 
     return {
       id: `grp-${index + 1}`,

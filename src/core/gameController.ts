@@ -1,3 +1,4 @@
+import { advanceRandom, createTripRandomState, type RandomSource, type RandomStep, type RandomStream } from '../engine/rng/seededRng';
 import type { GameCommand, TransactionCommand } from './commands/gameCommands';
 import type {
   EventEnvelope,
@@ -8,6 +9,7 @@ import {
   createInitialGameState,
   MAX_EVENT_LOG_LENGTH,
   type GamePhase,
+  type CoreTripState,
   type GameState,
 } from './state/gameState';
 import { getWalletTotal, decomposeHalvesToBills } from '../engine/money';
@@ -29,15 +31,85 @@ export interface DispatchResult {
  */
 export class GameController {
   private state: GameState;
+  private samplingRandom = false;
   private readonly listeners = new Set<GameEventListener>();
   private readonly stateListeners = new Set<() => void>();
 
-  public constructor(initialState: GameState = createInitialGameState()) {
+  public constructor(
+    initialState: GameState = createInitialGameState(),
+    private readonly randomStep: RandomStep = advanceRandom,
+  ) {
     this.state = initialState;
   }
 
   public getState(): GameState {
     return this.state;
+  }
+
+  /**
+   * Consume a scoped internal random input, not a player command. A successful
+   * synchronous sample commits its cursor once, without inventing gameplay
+   * events or changing immutable trip identity. On failure no cursor is committed.
+   */
+  public sampleTripRandom<T>(
+    trip: CoreTripState | null,
+    stream: RandomStream,
+    sample: (random: RandomSource) => T,
+  ): T {
+    return this.sampleTripRandomStreams(trip, (sources) => sample(sources[stream]));
+  }
+
+  /** Group logically related generation and dialogue draws into one immutable state commit. */
+  public sampleTripRandomStreams<T>(
+    trip: CoreTripState | null,
+    sample: (sources: Readonly<Record<RandomStream, RandomSource>>) => T,
+  ): T {
+    if (this.samplingRandom) throw new Error('Random sampling cannot be nested.');
+    const before = this.state;
+    if (!trip || before.trip !== trip || before.phase !== 'playing' || !before.randomness) {
+      throw new Error('Randomness requires the current playing trip.');
+    }
+    const cursors = { ...before.randomness };
+    let active = true;
+    let changed = false;
+    const source = (stream: RandomStream): RandomSource => ({
+      next: () => {
+        if (!active) throw new Error('Random sample source expired.');
+        const result = this.randomStep(cursors[stream]);
+        if (!Number.isFinite(result.value) || result.value < 0 || result.value >= 1) {
+          throw new Error('Random source must return a value in [0, 1).');
+        }
+        cursors[stream] = result.snapshot;
+        changed = true;
+        return result.value;
+      },
+    });
+    let value: T;
+    this.samplingRandom = true;
+    try {
+      value = sample({
+        generation: source('generation'),
+        encounter: source('encounter'),
+        dialogue: source('dialogue'),
+      });
+      if (value && typeof (value as { then?: unknown }).then === 'function') {
+        throw new Error('Random sampling must be synchronous.');
+      }
+    } finally {
+      active = false;
+      this.samplingRandom = false;
+    }
+    if (this.state !== before) throw new Error('Random sampling must not mutate controller state.');
+    if (changed) {
+      this.state = { ...before, randomness: cursors };
+      for (const listener of this.stateListeners) listener();
+    }
+    return value;
+  }
+
+  /** Stable facade for a single visit's handlers; a stale trip cannot draw. */
+  public tripRandomSource(trip: CoreTripState | null, stream: RandomStream): RandomSource {
+    return { next: () => this.sampleTripRandom(trip, stream, (random) => random.next()) };
   }
 
   public subscribe(listener: GameEventListener): () => void {
@@ -51,6 +123,7 @@ export class GameController {
   }
 
   public dispatch(command: GameCommand): DispatchResult {
+    if (this.samplingRandom) throw new Error('Random sampling cannot dispatch commands.');
     switch (command.type) {
       case 'COLLECT_FARE':
       case 'STAGE_CHANGE':
@@ -159,6 +232,7 @@ export class GameController {
         if (phase === 'playing' || phase === 'paused') {
           return 'A trip is already active.';
         }
+        if (!Number.isSafeInteger(command.seed)) return 'A trip requires a safe integer seed.';
         if (!command.tripId.trim() || !command.chapterId.trim() || !command.routeId.trim()) {
           return 'A trip requires trip, chapter, and route identifiers.';
         }
@@ -262,6 +336,7 @@ export class GameController {
         return {
           ...this.state,
           phase: 'playing',
+          randomness: createTripRandomState(command.seed),
           transaction: null,
           meters: {
             patience: 100,
@@ -287,6 +362,7 @@ export class GameController {
           ...this.state,
           phase: 'routes',
           trip: null,
+          randomness: null,
           transaction: null,
         };
       case 'INITIALIZE_TRANSACTION':

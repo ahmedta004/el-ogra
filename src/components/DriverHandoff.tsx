@@ -8,6 +8,8 @@ import {
   RotateCcw,
   Store,
 } from 'lucide-react';
+import type { GameClock } from '../engine/clock/gameClock';
+import { SeededRng } from '../engine/rng/seededRng';
 import { TimerScope } from '../core/timing/timerScope';
 import { formatEGP } from '../engine/money';
 import {
@@ -19,6 +21,8 @@ import type { DriverHandoffResult, RouteConfig } from '../types/game';
 
 interface DriverHandoffProps {
   route: RouteConfig;
+  clock: GameClock;
+  tripSeed: number;
   handoff: DriverHandoffResult;
   patience: number;
   goodwill: number;
@@ -37,6 +41,8 @@ interface DriverHandoffProps {
 
 export const DriverHandoff: React.FC<DriverHandoffProps> = ({
   route,
+  clock,
+  tripSeed,
   handoff,
   patience,
   goodwill,
@@ -53,7 +59,7 @@ export const DriverHandoff: React.FC<DriverHandoffProps> = ({
   onBackToRoutes,
 }) => {
   const [copied, setCopied] = useState(false);
-  const [copyTimers] = useState(() => new TimerScope());
+  const [copyTimers] = useState(() => new TimerScope(clock));
   const copyRequest = useRef(0);
   useEffect(() => () => {
     copyRequest.current += 1;
@@ -86,9 +92,9 @@ export const DriverHandoff: React.FC<DriverHandoffProps> = ({
   const tornRant = useMemo(
     () =>
       handoff.tornBillsAcceptedCount > 0
-        ? pickRandom(TORN_BILL_HANDOFF_RANTS)
+        ? pickRandom(TORN_BILL_HANDOFF_RANTS, new SeededRng(tripSeed, `handoff-torn-${handoff.tornBillsAcceptedCount}`))
         : null,
-    [handoff.tornBillsAcceptedCount]
+    [tripSeed, handoff.tornBillsAcceptedCount]
   );
 
   const shareText = [

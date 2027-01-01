@@ -3,16 +3,22 @@ import type { PlayerProfile } from '../src/types/game';
 
 export const denominations = [400, 200, 100, 40, 20, 10, 2, 1] as const;
 
-export async function openGame(page: Page, options: { random?: number, goodwill?: number, muted?: boolean, profile?: Partial<PlayerProfile> } = {}) {
-  // Control randomness in the test browser only. The application continues to use
-  // its normal generator and timers. No test-only state APIs are shipped.
-  await page.addInitScript(({ random, profile }) => {
-    Math.random = () => random;
+export async function openGame(page: Page, options: { random?: number, seeded?: boolean, goodwill?: number, muted?: boolean, profile?: Partial<PlayerProfile> } = {}) {
+  // Preserve the exact Phase 2.0 roll fixtures through ordinary dependency injection.
+  // The route replaces only the dev entry module; all gameplay components are real.
+  // Seeded smoke cases leave production main.tsx untouched.
+  if (!options.seeded) {
+    await page.route('**/src/main.tsx*', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: `import { mountFixture } from '/e2e/fixture-entry.tsx'; mountFixture(${JSON.stringify(options.random ?? 0.5)});`,
+    }));
+  }
+  await page.addInitScript(({ profile }) => {
     // A reload must test persisted player state, not overwrite it with the fixture.
     if (localStorage.getItem('el_ogra_profile_v2_0') === null) {
       localStorage.setItem('el_ogra_profile_v2_0', JSON.stringify(profile));
     }
-  }, { random: options.random ?? 0.5, profile: {
+  }, { profile: {
     goodwill: options.goodwill ?? 25, muted: options.muted ?? true, ...options.profile,
   } });
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });

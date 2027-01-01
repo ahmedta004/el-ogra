@@ -1,3 +1,4 @@
+import type { RandomSource } from '../engine/rng/seededRng';
 import { formatEGP } from '../engine/money';
 import type { DenomHalves } from '../types/game';
 
@@ -17,14 +18,15 @@ const BILL_NAME_BY_HALVES: Partial<Record<DenomHalves, string>> = {
   400: 'المتين',
 };
 
-export function pickRandom<T>(list: readonly T[]): T {
-  return list[Math.floor(Math.random() * list.length)];
+export function pickRandom<T>(list: readonly T[], random: RandomSource): T {
+  return list[Math.floor(random.next() * list.length)];
 }
 
 export function buildPassengerPaymentQuote(
   peopleCount: number,
   bills: DenomHalves[],
-  expectedChangeHalves: number
+  expectedChangeHalves: number,
+  random: RandomSource
 ): string {
   const countWord = COUNT_WORDS[peopleCount] ?? `${peopleCount}`;
 
@@ -35,14 +37,14 @@ export function buildPassengerPaymentQuote(
         `${countWord} من ${billWord}، خالصين يا هندسة!`,
         `دول ${countWord} مقفولين أهو، تسلم إيدك.`,
         `اتفضل يا باشا، ${countWord} أجرة مظبوطة من غير باقي.`,
-      ]);
+      ], random);
     }
     return pickRandom([
       `${countWord} من ${billWord} والباقي هنا يا هندسة`,
       `${countWord} من ${billWord} ومعلش ممعيش فكة`,
       `وصّل ${countWord} من ${billWord} دي للأسطى وهات الباقي`,
       `أجرة ${countWord} من ${billWord} يا كابتن، بس متنساش الباقي`,
-    ]);
+    ], random);
   }
 
   const totalStr = formatEGP(bills.reduce((sum, b) => sum + b, 0));
@@ -85,14 +87,15 @@ export const TORN_BILL_ACCEPTED_MIRROR_RANTS = [
 export function buildTornBillSuspiciousQuote(
   peopleCount: number,
   bills: DenomHalves[],
-  expectedChangeHalves: number
+  expectedChangeHalves: number,
+  random: RandomSource
 ): string {
-  const base = buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves);
+  const base = buildPassengerPaymentQuote(peopleCount, bills, expectedChangeHalves, random);
   return pickRandom([
     `${base}… خدها بسرعة بس هي سليمة والله!`,
     `${base}… معلش متطبّقة شوية بس شغّالة!`,
     base,
-  ]);
+  ], random);
 }
 
 export const TORN_BILL_HANDOFF_RANTS = [
