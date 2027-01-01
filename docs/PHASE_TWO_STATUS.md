@@ -4,6 +4,13 @@
 **Owner/review gate:** user approval required before Phase 2.1 starts.
 **Frozen baseline:** `main` at `99392440add57e5481369ef269639640375725b8` (merged Phase One + Sprint 1.5).
 **Phase 2.0 working branch:** `test/phase-2.0-contract-freeze`
+
+**Review PR:** [#3 (draft)](https://github.com/ahmedta004/el-ogra/pull/3)
+
+**Test-bearing commit:** `ec40db64f319f501238919dcea27ebbceccf77b9`
+
+**Verified CI run:** [Gameplay CI #53073072279](https://github.com/ahmedta004/el-ogra/actions/runs/53073072279) — all 3 jobs succeeded on that exact commit. Subsequent ledger-only commit records this evidence; consult [live PR checks](https://github.com/ahmedta004/el-ogra/pull/3/checks) for the current head before approval/merge.
+
 **Architecture plan:** [PHASE_TWO_DATA_DRIVEN_PLAN.md](PHASE_TWO_DATA_DRIVEN_PLAN.md)
 **Behavior reference:** [PHASE_TWO_CONTRACT_FREEZE.md](PHASE_TWO_CONTRACT_FREEZE.md)
 
@@ -11,7 +18,7 @@
 
 A checked box indicates implementation and verification have completed for that slice, **not permission to advance or merge**. Approval is recorded separately. Every future session begins here, inspects the actual baseline/branch/CI, and updates this ledger before handoff.
 
-- [ ] **2.0 Contract freeze and characterization** — test and documentation implementation complete, local verification green; remote CI and user review pending.
+- [x] **2.0 Contract freeze and characterization** — implemented, locally verified and GitHub CI green on the test-bearing commit; user approval pending.
 - [ ] **2.1 Seeded randomness and engine clock** — not started.
 - [ ] **2.2 Content registry and validation** — not started.
 - [ ] **2.3 Typed effect bundles** — not started.
@@ -46,7 +53,7 @@ Baseline `npm test`: 47 passed (9 files). Added 68 Vitest tests (57 content + 11
 | `npm run test:e2e` | Pass — 30/30 (28 desktop, 2 mobile), 2 CI-style workers, no retries |
 | New browser characterization repeat ×2 | Pass — 38/38, two workers, no retries |
 | `git diff --check` and runtime-tree comparison | Pass — 8 changed files, all tests/docs; no runtime changes |
-| GitHub Actions `Gameplay CI` (Ubuntu / Windows / Chromium) | Pending; no merge until reviewed |
+| GitHub Actions `Gameplay CI` (Ubuntu / Windows / Chromium) | Pass — 3/3 on `ec40db6`, [run #53073072279](https://github.com/ahmedta004/el-ogra/actions/runs/53073072279); verify current PR head separately before merge |
 
 Local browser fallback: managed environment's Playwright binary download was blocked. Used an isolated temporary npm-installed Chromium executable via existing `PLAYWRIGHT_CHROMIUM_EXECUTABLE` option, no repo/package/config changes. Actual GitHub CI uses standard Playwright Chromium installation. Report both distinctly.
 
@@ -68,7 +75,7 @@ Local browser fallback: managed environment's Playwright binary download was blo
 - [x] Local typecheck, core unit/integration, production build, HTTP smoke, real-browser tests pass.
 - [x] Repeat characterization browser scenarios pass without retries.
 - [x] Exact baseline runtime tree unchanged, test/docs diff clean.
-- [ ] Remote PR CI checks pass on Ubuntu, Windows and Chromium; attach verified run to review.
+- [x] Remote PR CI checks pass on Ubuntu, Windows and Chromium for the test-bearing commit; verified run above. Check latest PR head before any merge.
 - [ ] Review findings and ID/effect policy; user approves Phase 2.0 (no automatic approval).
 - [ ] Merge only after explicit authorization; then update local base and ledger.
 

@@ -13,7 +13,7 @@
 | Slice | Status | Evidence |
 |---|---|---|
 | Phase Two analysis and architecture | Complete | Repository reviewed at the merged Phase One baseline |
-| Phase 2.0 contract freeze | Implementation complete; review pending | [Contract freeze](PHASE_TWO_CONTRACT_FREEZE.md), [execution ledger](PHASE_TWO_STATUS.md) |
+| Phase 2.0 contract freeze | Implemented and verified; user review pending | [Contract freeze](PHASE_TWO_CONTRACT_FREEZE.md), [execution ledger](PHASE_TWO_STATUS.md) |
 | Phase 2.1 seeded randomness and clock | Not started | Not authorized or implemented in Phase 2.0 |
 | Phase 2.2 content registry and validation | Not started | Not authorized or implemented in Phase 2.0 |
 | Phase 2.3 typed effect bundles | Not started | Not authorized or implemented in Phase 2.0 |
