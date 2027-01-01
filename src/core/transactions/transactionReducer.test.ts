@@ -218,4 +218,18 @@ describe('transactionReducer characterization', () => {
     expect(selfPaid.state.wallet[2]).toBe(8);
     expect(selfPaid.state.wallet[1]).toBe(6);
   });
+  it('does not allow a forged total or unavailable staged denomination to settle a fare', () => {
+    const mismatch = state({ stagedChange: [1] });
+    const forged = reduceTransaction(mismatch, {
+      type: 'SETTLE_TRANSACTION', groupId: 'g1', selectedChangeHalves: 5,
+    });
+    expect(forged.accepted).toBe(false);
+    expect(forged.state).toBe(mismatch);
+    const unavailable = state({ stagedChange: [10] });
+    const invalid = reduceTransaction(unavailable, {
+      type: 'SETTLE_TRANSACTION', groupId: 'g1', selectedChangeHalves: 10,
+    });
+    expect(invalid.accepted).toBe(false);
+    expect(invalid.state).toBe(unavailable);
+  });
 });

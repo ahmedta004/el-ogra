@@ -23,8 +23,10 @@ export const ToastBanner: React.FC<ToastBannerProps> = ({
     <div
       className="toast-host"
       aria-live="polite"
-      onMouseEnter={() => onHoverChange(true)}
-      onMouseLeave={() => onHoverChange(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) onHoverChange(true);
+      }}
+      onPointerLeave={() => onHoverChange(false)}
     >
       {toasts.map((toast) => (
         <div

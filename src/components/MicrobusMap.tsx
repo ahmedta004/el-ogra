@@ -125,6 +125,8 @@ export const MicrobusMap: React.FC<MicrobusMapProps> = ({
     return (
       <button
         key={seatId}
+        data-testid={`seat-${seatId}`}
+        data-group-id={group.id}
         type="button"
         onClick={() => onSelectSeatGroup(group.id)}
         className={`seat-tile ${cls} ${isFoldout ? 'seat-foldout' : ''}`}

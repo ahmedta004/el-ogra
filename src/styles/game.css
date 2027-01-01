@@ -2278,3 +2278,22 @@ button:disabled {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Respect the platform motion preference while keeping all gameplay signals
+   (colors, labels, timers, and interactive targets) available. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* On touch screens, notifications remain readable without intercepting fare
+   and wallet taps. The explicit close control is still available. */
+@media (hover: none), (pointer: coarse) {
+  .toast-host, .toast-pill { pointer-events: none; }
+  .toast-close-btn { pointer-events: auto; }
+  .toast-host:hover .toast-progress-bar { animation-play-state: running; }
+}

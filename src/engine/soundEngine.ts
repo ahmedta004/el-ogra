@@ -2,10 +2,12 @@
  * Modular Web Audio synthesizer for "الأجرة v2.0".
  * Supports instant synthesized Egyptian microbus SFX + optional custom MP3 meme overrides.
  */
-class SoundEngine {
+import { TimerScope } from '../core/timing/timerScope';
+
+export class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
-  private cassetteInterval: number | null = null;
+  private readonly cassetteTimers = new TimerScope();
   private cassettePlaying = false;
 
   public unlock() {
@@ -148,20 +150,17 @@ class SoundEngine {
     this.stopCassette();
     this.cassettePlaying = true;
     this.playCassetteBeat();
-    this.cassetteInterval = window.setInterval(() => {
+    this.cassetteTimers.every(1150, () => {
       if (!this.muted && this.cassettePlaying) {
         this.playCassetteBeat();
       }
-    }, 1150);
+    });
     return true;
   }
 
   public stopCassette(): boolean {
     this.cassettePlaying = false;
-    if (this.cassetteInterval !== null) {
-      window.clearInterval(this.cassetteInterval);
-      this.cassetteInterval = null;
-    }
+    this.cassetteTimers.clear();
     return false;
   }
 

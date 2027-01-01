@@ -10,6 +10,8 @@ async function main() {
       port,
       strictPort: true,
     },
+    // Shell/module HTTP smoke does not run a browser, so no dependency scan is needed.
+    optimizeDeps: { noDiscovery: true, include: [] },
     logLevel: 'silent',
   });
 
@@ -44,18 +46,11 @@ async function main() {
     console.log('browser-smoke: shell, RTL metadata, title, and app module passed');
   } finally {
     server.httpServer?.closeAllConnections?.();
-    await Promise.race([
-      server.close(),
-      new Promise((resolve) => setTimeout(resolve, 250)),
-    ]);
+    await server.close();
   }
 }
 
-main()
-  .then(() => {
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

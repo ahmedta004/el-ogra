@@ -72,33 +72,52 @@ npm run build
 
 ---
 
-## 🧩 هندسة المشروع القابلة للتوسع (Data-Driven Architecture)
+## 🧪 اختبارات التطوير و CI
 
-المشروع مفصول بالكامل بين **البيانات (Data)** و**المحرك (Engine)** و**الواجهة (UI)** عشان توسّع اللعبة بدون ما تلمس الكود الأساسي:
+استخدم Node.js 22 وملف القفل الموجود في الريبو.
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run test:browser-smoke
+npx playwright install chromium
+npm run test:e2e
+```
+
+- Vitest يغطي منطق المعاملات والـGameController والـeffects وعمر المؤقتات.
+- Browser smoke يفحص تقديم الـHTML ووحدة التطبيق عبر HTTP.
+- Playwright يشغّل تطبيق اللعبة في Chromium ويتعامل مع الواجهة الحقيقية على Desktop ومحاكاة موبايل، باستخدام ساعة اختبار متحكم بها للمواقف المؤقتة.
+- GitHub Actions يشغّل فحوصات الـCore على Linux وWindows واختبارات المتصفح على Linux، ويحفظ تقرير Playwright عند النجاح أو الفشل.
+- يمكن تحديد مسار Chromium مناسب مثبت محليًا باستخدام متغير البيئة `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. الوضع المعتاد يستخدم متصفح Playwright.
+
+## 🧩 هندسة المشروع
 
 ```text
 src/
-├── types/game.ts           # تعريفات TypeScript لكل كيانات اللعبة
-├── data/                   # قواعد البيانات — أضف محتوى جديد هنا مباشرة!
-│   ├── currency.ts         # فئات الجنيه المصري الحقيقية وألوانها ومعالمها
-│   ├── archetypes.ts       # شخصيات الركاب وحواراتهم المصرية
-│   ├── events.ts           # مواقف الطريق واختياراتها وتأثيراتها
-│   ├── routes.ts           # خطوط القصة (أسبوع الامتحانات) + مولّد Endless
-│   ├── upgrades.ts         # تطويرات ومساعدات كشك عم صابر
-│   └── memes.ts            # سجل الميمز والأصوات (يدعم ملفات MP3 مخصصة!)
-├── engine/                 # منطق اللعبة الخالص
-│   ├── currencyEngine.ts   # خوارزمية الفكة الدقيقة (Exact Subset-Sum) والفك
-│   ├── routeGenerator.ts   # توليد رحلات موزونة دايماً قابلة للحل
-│   ├── soundEngine.ts      # محرك Web Audio + مشغّل ملفات MP3
-│   └── storage.ts          # حفظ التقدم والمصروف في localStorage
-└── components/             # واجهة 2D عربية (RTL) ورسومات SVG مخصصة
+├── types/game.ts
+├── data/                    # العملة، الخطوط، الإفيهات، أدوات الكشك
+├── core/
+│   ├── gameController.ts     # مصدر حالة الرحلة والمعاملات والعدادات
+│   ├── state/                # GameState
+│   ├── commands/             # أوامر كتابة الحالة
+│   ├── events/               # أحداث بعد التنفيذ
+│   ├── transactions/        # Reducer لحسابات الأجرة والفكة
+│   ├── effects/              # تأثيرات العدادات والعرض
+│   ├── scoring/              # الجرد والمكافآت
+│   └── timing/               # إدارة عمر المؤقتات
+├── engine/                  # الحسابات، توليد الركاب، الصوت، التخزين
+├── components/              # واجهة اللعبة
+└── App.tsx                  # ربط الواجهة بالـController والمؤقتات الحالية
+e2e/                         # اختبارات المتصفح
 ```
 
-### 🎙️ إزاي تضيف ميمز وأصوات مصرية حقيقية؟
-1. ضع أي ملف صوتي `.mp3` داخل `public/audio/memes/` (مثلاً `waty_el_cassette.mp3`).
-2. أضف المسار في خاصية `audioUrl` داخل [`src/data/memes.ts`](src/data/memes.ts).
-3. محرك الصوت هيشغّل الملف الحقيقي تلقائياً بدل الصوت التركيبي!
-4. مرحله مخصوص لمطور اللعبه احمد مرتبه مبحاسبات كفر الشيخ و امتحان algorithms  و عشان تبقي واقعده عوشين حاجه تربطها باجرت كفر الشيخ و تزود عليها 1.5 جنيه لان دا الطبيعي يعني ( واضح دا ك  script  للاعب في اول مرحله  ulitmate )
+تطوير نظام محتوى العقبات والـPower-ups وتوليد الرحلات الحتمي ضمن Phase Two. راجع [وثيقة المعمارية وفلسفة البناء](docs/EL_OGRA_GDLC_AND_BUILDING_PHILOSOPHY.md) و[تقرير Sprint 1.5](docs/SPRINT_1_5_ACCEPTANCE.md).
+
+### ملاحظة محتوى مستقبلية
+
+مرحلة مخصوص لمطور اللعبة أحمد، مرتبطة بحاسبات كفر الشيخ وامتحان Algorithms وأجرة الطريق الفعلية مع زيادة 1.5 جنيه. تُستخدم الفكرة كـscript للاعب في أول مرحلة Ultimate.
 
 ---
 
@@ -108,6 +127,6 @@ src/
 - [ ] **v1.5:** أصوات وميمز مصرية حقيقية (Voiceovers)، نظام أجرة نص الطريق، أحداث إضافية (كمين مرور / بياع المناديل)، وإنجازات (Achievements).
 - [ ] **v2.0:** Leaderboard أونلاين لوضع المشوار المفتوح + تغليف للموبايل (PWA / Capacitor).
 
-راجع وثيقة التصميم الكاملة في [`docs/GDD.md`](docs/GDD.md).
+راجع [الـGDLC Blueprint](docs/El-Ogra_Game_Architecture_GDLC_Blueprint_v2_Online_Mobile_Art.md) لخطة المراحل المعتمدة. القائمة أعلاه هي خارطة الطريق التاريخية للتصور الأول.
 
 </div>
